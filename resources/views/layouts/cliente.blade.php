@@ -21,6 +21,10 @@
         .sidebar { background-color: var(--cb-navy); min-height: 100vh; }
         .nav-active { background: rgba(0, 200, 151, 0.15); border-left: 4px solid var(--cb-primary); color: var(--cb-primary) !important; font-weight: 700; }
         .nav-link:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+        .sidebar-brand-title { font-size: 22px; line-height: 1.2; }
+        .sidebar-section-title { font-size: 12px; }
+        .sidebar nav a { font-size: 15.5px; }
+        .sidebar nav a i { font-size: 16px; }
     </style>
 </head>
 <body class="flex antialiased text-gray-800">
@@ -32,21 +36,21 @@
             <div class="flex items-center gap-3 px-3 pb-6 border-b border-gray-700/60">
                 <img src="{{ asset('images/Icono.png') }}" alt="Logo" class="w-10 h-10 object-contain">
                 <div>
-                    <h1 class="text-white font-black text-lg leading-tight">Central <span style="color: var(--cb-primary);">Box</span></h1>
+                    <h1 class="sidebar-brand-title text-white font-black">Central <span style="color: var(--cb-primary);">Box</span></h1>
                     <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider"></span>
                 </div>
             </div>
 
             <!-- Navegación del Cliente -->
-            <nav class="mt-6 space-y-1.5 text-sm">
-                <div class="px-3 pb-2 text-[10px] font-black tracking-wider text-gray-400 uppercase">Principal</div>
+            <nav class="mt-6 space-y-1.5">
+                <div class="sidebar-section-title px-3 pb-2 font-black tracking-wider text-gray-400 uppercase">Principal</div>
 
                 <a href="{{ route('cliente.dashboard') }}"
                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('cliente.dashboard') ? 'nav-active text-white' : 'nav-link text-gray-400 hover:text-white' }}">
                     <i class="fa-solid fa-house w-5"></i> <span>Mi Resumen</span>
                 </a>
 
-                <div class="px-3 pt-5 pb-2 text-[10px] font-black tracking-wider text-gray-400 uppercase">Compras</div>
+                <div class="sidebar-section-title px-3 pt-5 pb-2 font-black tracking-wider text-gray-400 uppercase">Compras</div>
 
                 <a href="{{ route('cliente.dashboard') }}"
                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
@@ -57,8 +61,12 @@
                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
                     <i class="fa-solid fa-table-cells w-5"></i> <span>Catálogo</span>
                 </a>
-
-                <div class="px-3 pt-5 pb-2 text-[10px] font-black tracking-wider text-gray-400 uppercase">Mi Cuenta</div>
+                <div class="sidebar-section-title px-3 pt-5 pb-2 font-black tracking-wider text-gray-400 uppercase">Cuentas de pago</div>
+                <a href="{{ route('cliente.dashboard') }}"
+                class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
+                <i class="fa-solid fa-credit-card w-5"></i> <span>Métodos de pago</span>
+                </a>
+                <div class="sidebar-section-title px-3 pt-5 pb-2 font-black tracking-wider text-gray-400 uppercase">Mi Cuenta</div>
 
                 <a href="{{ route('profile.edit') }}"
                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('profile.*') ? 'nav-active text-white' : 'nav-link text-gray-400 hover:text-white' }}">
@@ -73,14 +81,14 @@
                 <div class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center text-sm border border-emerald-500/30">
                     {{ strtoupper(substr(Auth::user()->nombre ?? 'C', 0, 1)) }}
                 </div>
-                <div class="truncate text-xs">
-                    <p class="font-bold text-white truncate">{{ Auth::user()->nombre }}</p>
-                    <p class="text-emerald-400 text-[11px] font-medium">Cliente Verificado</p>
+                <div class="truncate">
+                    <p class="font-bold text-white truncate" style="font-size: 14px;">{{ Auth::user()->nombre }}</p>
+                    <p class="text-emerald-400 font-medium" style="font-size: 12px;">Cliente Verificado</p>
                 </div>
             </div>
             <form method="POST" action="{{ route('logout') }}" class="mt-3">
                 @csrf
-                <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-500/10 rounded-xl transition cursor-pointer">
+                <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-2 font-bold text-red-400 hover:bg-red-500/10 rounded-xl transition cursor-pointer" style="font-size: 13px;">
                     <i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión
                 </button>
             </form>
