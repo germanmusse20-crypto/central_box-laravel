@@ -51,7 +51,7 @@
                 <h3 class="text-xs font-bold text-gray-800 mt-1 truncate">{{ Auth::user()->direccion ?? 'Sin dirección guardada' }}</h3>
                 <p class="text-[11px] text-gray-400">Tel: {{ Auth::user()->telefono ?? 'N/A' }}</p>
             </div>
-            <a href="{{ route('profile.edit') }}" class="w-10 h-10 rounded-xl bg-gray-50 hover:bg-emerald-50 text-gray-500 hover:text-emerald-600 flex items-center justify-center text-sm transition" title="Editar Dirección">
+            <a href="{{ route('cliente.perfil.index') }}" class="w-10 h-10 rounded-xl bg-gray-50 hover:bg-emerald-50 text-gray-500 hover:text-emerald-600 flex items-center justify-center text-sm transition" title="Editar Dirección">
                 <i class="fa-solid fa-pen-to-square"></i>
             </a>
         </div>

@@ -42,7 +42,7 @@
             </div>
 
             <!-- Navegación del Cliente -->
-            <nav class="mt-6 space-y-1.5">
+                        <nav class="mt-6 space-y-1.5">
                 <div class="sidebar-section-title px-3 pb-2 font-black tracking-wider text-gray-400 uppercase">Principal</div>
 
                 <a href="{{ route('cliente.dashboard') }}"
@@ -52,34 +52,37 @@
 
                 <div class="sidebar-section-title px-3 pt-5 pb-2 font-black tracking-wider text-gray-400 uppercase">Compras</div>
 
-                <a href="{{ route('cliente.dashboard') }}"
-                   class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
+                <a href="{{ route('cliente.compras.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('cliente.compras.*') ? 'nav-active text-white' : 'nav-link text-gray-400 hover:text-white' }}">
                     <i class="fa-solid fa-bag-shopping w-5"></i> <span>Mis compras</span>
                 </a>
 
-                <a href="{{ url('/#productos') }}"
-                   class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
+                <a href="{{ route('cliente.catalogo.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('cliente.catalogo.*') ? 'nav-active text-white' : 'nav-link text-gray-400 hover:text-white' }}">
                     <i class="fa-solid fa-table-cells w-5"></i> <span>Catálogo</span>
                 </a>
 
-                <a href="{{ url('/#promociones') }}"
-                   class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
+                <a href="{{ route('cliente.promociones.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('cliente.promociones.*') ? 'nav-active text-white' : 'nav-link text-gray-400 hover:text-white' }}">
                     <i class="fa-solid fa-tag w-5"></i> <span>Promociones</span>
                 </a>
 
-                <a href="{{ route('cliente.dashboard') }}"
-                   class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
+                <a href="{{ route('cliente.lealtad.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('cliente.lealtad.*') ? 'nav-active text-white' : 'nav-link text-gray-400 hover:text-white' }}">
                     <i class="fa-solid fa-star w-5"></i> <span>Puntos de lealtad</span>
                 </a>
+
                 <div class="sidebar-section-title px-3 pt-5 pb-2 font-black tracking-wider text-gray-400 uppercase">Cuentas de pago</div>
-                <a href="{{ route('cliente.dashboard') }}"
-                class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
-                <i class="fa-solid fa-credit-card w-5"></i> <span>Métodos de pago</span>
+
+                <a href="{{ route('cliente.metodos-pago.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('cliente.metodos-pago.*') ? 'nav-active text-white' : 'nav-link text-gray-400 hover:text-white' }}">
+                    <i class="fa-solid fa-credit-card w-5"></i> <span>Métodos de pago</span>
                 </a>
+
                 <div class="sidebar-section-title px-3 pt-5 pb-2 font-black tracking-wider text-gray-400 uppercase">Mi Cuenta</div>
 
-                <a href="{{ route('profile.edit') }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('profile.*') ? 'nav-active text-white' : 'nav-link text-gray-400 hover:text-white' }}">
+                <a href="{{ route('cliente.perfil.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('cliente.perfil.*') ? 'nav-active text-white' : 'nav-link text-gray-400 hover:text-white' }}">
                     <i class="fa-solid fa-user-gear w-5"></i> <span>Mi perfil</span>
                 </a>
             </nav>

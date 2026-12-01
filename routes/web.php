@@ -19,6 +19,12 @@ use App\Http\Controllers\Empleado\DashboardController as EmpleadoDashboardContro
 use App\Http\Controllers\Empleado\PromocionController as EmpleadoPromocionController;
 use App\Http\Controllers\Empleado\CatalogoController as EmpleadoCatalogoController;
 use App\Http\Controllers\Cliente\DashboardController as ClienteDashboardController;
+use App\Http\Controllers\Cliente\CompraController as ClienteCompraController;
+use App\Http\Controllers\Cliente\CatalogoController as ClienteCatalogoController;
+use App\Http\Controllers\Cliente\PromocionController as ClientePromocionController;
+use App\Http\Controllers\Cliente\LealtadController as ClienteLealtadController;
+use App\Http\Controllers\Cliente\MetodoPagoController as ClienteMetodoPagoController;
+use App\Http\Controllers\Cliente\PerfilController as ClientePerfilController;
 
 Route::get('/dashboard', function () {
     if (auth()->user()->rol === 'Admin') {
@@ -37,7 +43,29 @@ Route::middleware(['auth', 'verified', 'cliente'])
     ->name('cliente.')
     ->group(function () {
         Route::get('/dashboard', [ClienteDashboardController::class, 'index'])
-        ->name('dashboard');
+            ->name('dashboard');
+
+        Route::get('/mis-compras', [ClienteCompraController::class, 'index'])
+            ->name('compras.index');
+        Route::get('/mis-compras/{id}', [ClienteCompraController::class, 'show'])
+            ->name('compras.show');
+
+        Route::get('/catalogo', [ClienteCatalogoController::class, 'index'])
+            ->name('catalogo.index');
+
+        Route::get('/promociones', [ClientePromocionController::class, 'index'])
+            ->name('promociones.index');
+
+        Route::get('/puntos-lealtad', [ClienteLealtadController::class, 'index'])
+            ->name('lealtad.index');
+
+        Route::get('/metodos-pago', [ClienteMetodoPagoController::class, 'index'])
+            ->name('metodos-pago.index');
+
+        Route::get('/perfil', [ClientePerfilController::class, 'index'])
+            ->name('perfil.index');
+        Route::put('/perfil', [ClientePerfilController::class, 'update'])
+            ->name('perfil.update');
     });
 
 // GRUPO PANEL DE ADMINISTRACIÓN CENTRAL BOX
