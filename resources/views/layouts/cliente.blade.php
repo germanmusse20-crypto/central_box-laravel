@@ -61,6 +61,16 @@
                    class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
                     <i class="fa-solid fa-table-cells w-5"></i> <span>Catálogo</span>
                 </a>
+
+                <a href="{{ url('/#promociones') }}"
+                   class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-tag w-5"></i> <span>Promociones</span>
+                </a>
+
+                <a href="{{ route('cliente.dashboard') }}"
+                   class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-star w-5"></i> <span>Puntos de lealtad</span>
+                </a>
                 <div class="sidebar-section-title px-3 pt-5 pb-2 font-black tracking-wider text-gray-400 uppercase">Cuentas de pago</div>
                 <a href="{{ route('cliente.dashboard') }}"
                 class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-gray-400 hover:text-white">
@@ -70,7 +80,7 @@
 
                 <a href="{{ route('profile.edit') }}"
                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('profile.*') ? 'nav-active text-white' : 'nav-link text-gray-400 hover:text-white' }}">
-                    <i class="fa-solid fa-user-gear w-5"></i> <span>Mis Datos & Dirección</span>
+                    <i class="fa-solid fa-user-gear w-5"></i> <span>Mi perfil</span>
                 </a>
             </nav>
         </div>
