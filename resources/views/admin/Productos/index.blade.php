@@ -15,15 +15,11 @@
             <p class="text-xs text-gray-500 mt-0.5">Controla precios de venta, stock disponible y niveles de reorden</p>
         </div>
         <div class="flex items-center gap-3">
-            <a href="{{ route(auth()->user()->rol === 'Vendedor' ? 'empleado.stock.index' : 'admin.stock.index') }}"
-            class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold py-2.5 px-4 rounded-xl transition">
-                <i class="fa-solid fa-boxes-stacked"></i> Ver Kardex
-            </a>
             @if (auth()->user()->rol === 'Admin')
-    <a href="{{ route('admin.productos.create') }}" class="inline-flex items-center gap-2 bg-[#00C897] hover:bg-[#009e77] text-white text-sm font-bold py-2.5 px-4 rounded-xl transition shadow-md shadow-emerald-500/20">
-        <i class="fa-solid fa-plus"></i> Nuevo Producto
-    </a>
-@endif
+                <a href="{{ route('admin.productos.create') }}" class="inline-flex items-center gap-2 bg-[#00C897] hover:bg-[#009e77] text-white text-sm font-bold py-2.5 px-4 rounded-xl transition shadow-md shadow-emerald-500/20">
+                    <i class="fa-solid fa-plus"></i> Nuevo Producto
+                </a>
+            @endif
         </div>
     </div>
 

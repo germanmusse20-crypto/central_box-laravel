@@ -84,13 +84,13 @@
     </div>
 
     {{-- ============================================
-         3. CUADRÍCULA DE 6 ACCIONES RÁPIDAS
+         3. CUADRÍCULA DE 4 ACCIONES RÁPIDAS
          ============================================ --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-2">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 pt-2">
 
         {{-- Acción 1: Crear venta --}}
-        <a href="{{ route('empleado.ventas.create') }}" 
-           class="group bg-white p-6 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1 transition duration-200 flex flex-col justify-between">
+        <button type="button" onclick="abrirModalPos()"
+        class="group bg-white p-6 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1 transition duration-200 flex flex-col justify-between text-left w-full cursor-pointer">
             <div>
                 <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#00C897] group-hover:bg-[#00C897] group-hover:text-white flex items-center justify-center text-xl mb-4 transition duration-200">
                     <i class="fa-solid fa-cart-shopping"></i>
@@ -102,27 +102,14 @@
                     Selecciona productos y cliente.
                 </p>
             </div>
-        </a>
-
-        {{-- Acción 2: Cobrar pedido --}}
-        <a href="{{ route('empleado.ventas.create') }}" 
-           class="group bg-white p-6 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1 transition duration-200 flex flex-col justify-between">
-            <div>
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#00C897] group-hover:bg-[#00C897] group-hover:text-white flex items-center justify-center text-xl mb-4 transition duration-200">
-                    <i class="fa-solid fa-credit-card"></i>
-                </div>
-                <h3 class="text-base font-bold text-gray-900 group-hover:text-[#00C897] transition mb-1">
-                    Cobrar pedido
-                </h3>
-                <p class="text-xs text-gray-500 leading-relaxed">
-                    Efectivo, tarjeta o transferencia.
-                </p>
+            <div class="mt-4 w-full rounded-2xl overflow-hidden border border-gray-100" style="aspect-ratio: 4 / 3;">
+                <img src="{{ asset('images/accion-crear-venta.jpg') }}" alt="Crear venta" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
             </div>
-        </a>
+        </button>
 
-        {{-- Acción 3: Consultar catálogo --}}
-        <a href="{{ route('empleado.productos.index') }}" 
-           class="group bg-white p-6 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1 transition duration-200 flex flex-col justify-between">
+        {{-- Acción 2: Consultar catálogo --}}
+        <button type="button" onclick="abrirModalCatalogo()"
+                class="group bg-white p-6 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1 transition duration-200 flex flex-col justify-between text-left w-full cursor-pointer">
             <div>
                 <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#00C897] group-hover:bg-[#00C897] group-hover:text-white flex items-center justify-center text-xl mb-4 transition duration-200">
                     <i class="fa-solid fa-table-cells"></i>
@@ -134,11 +121,14 @@
                     Encuentra productos disponibles.
                 </p>
             </div>
-        </a>
+            <div class="mt-4 w-full rounded-2xl overflow-hidden border border-gray-100" style="aspect-ratio: 4 / 3;">
+                <img src="{{ asset('images/accion-consultar-catalogo.jpg') }}" alt="Consultar catálogo" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            </div>
+        </button>
 
-        {{-- Acción 4: Controlar stock --}}
-        <a href="{{ route('empleado.stock.index') }}" 
-           class="group bg-white p-6 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1 transition duration-200 flex flex-col justify-between">
+        {{-- Acción 3: Controlar stock --}}
+        <button type="button" onclick="abrirModalStock()"
+                class="group bg-white p-6 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1 transition duration-200 flex flex-col justify-between text-left w-full cursor-pointer">
             <div>
                 <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#00C897] group-hover:bg-[#00C897] group-hover:text-white flex items-center justify-center text-xl mb-4 transition duration-200">
                     <i class="fa-solid fa-boxes-stacked"></i>
@@ -150,11 +140,14 @@
                     Detecta faltantes y reposición.
                 </p>
             </div>
-        </a>
+            <div class="mt-4 w-full rounded-2xl overflow-hidden border border-gray-100" style="aspect-ratio: 4 / 3;">
+                <img src="{{ asset('images/accion-controlar-stock.jpg') }}" alt="Controlar stock" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            </div>
+        </button>
 
-        {{-- Acción 5: Ver historial --}}
-        <a href="{{ route('empleado.ventas.index') }}" 
-           class="group bg-white p-6 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1 transition duration-200 flex flex-col justify-between">
+        {{-- Acción 4: Ver historial --}}
+        <button type="button" onclick="abrirModalHistorial()"
+                class="group bg-white p-6 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1 transition duration-200 flex flex-col justify-between text-left w-full cursor-pointer">
             <div>
                 <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#00C897] group-hover:bg-[#00C897] group-hover:text-white flex items-center justify-center text-xl mb-4 transition duration-200">
                     <i class="fa-solid fa-clock-rotate-left"></i>
@@ -166,25 +159,16 @@
                     Busca ventas y estados.
                 </p>
             </div>
-        </a>
-
-        {{-- Acción 6: Emitir comprobante --}}
-        <a href="{{ route('empleado.ventas.index') }}" 
-           class="group bg-white p-6 rounded-2xl border border-gray-100 shadow-xs hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1 transition duration-200 flex flex-col justify-between">
-            <div>
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#00C897] group-hover:bg-[#00C897] group-hover:text-white flex items-center justify-center text-xl mb-4 transition duration-200">
-                    <i class="fa-regular fa-file-lines"></i>
-                </div>
-                <h3 class="text-base font-bold text-gray-900 group-hover:text-[#00C897] transition mb-1">
-                    Emitir comprobante
-                </h3>
-                <p class="text-xs text-gray-500 leading-relaxed">
-                    Abre una factura registrada.
-                </p>
+            <div class="mt-4 w-full rounded-2xl overflow-hidden border border-gray-100" style="aspect-ratio: 4 / 3;">
+                <img src="{{ asset('images/accion-ver-historial.jpg') }}" alt="Ver historial" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
             </div>
-        </a>
+        </button>
 
     </div>
 
 </div>
+@include('partials.modal-pos-venta')
+@include('partials.modal-catalogo-disponible')
+@include('partials.modal-controlar-stock')
+@include('partials.modal-ver-historial')
 @endsection

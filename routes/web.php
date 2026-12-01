@@ -17,17 +17,28 @@ use App\Http\Controllers\Admin\MetodoPagoController;
 use App\Http\Controllers\Admin\PerfilController;
 use App\Http\Controllers\Empleado\DashboardController as EmpleadoDashboardController;
 use App\Http\Controllers\Empleado\PromocionController as EmpleadoPromocionController;
+use App\Http\Controllers\Empleado\CatalogoController as EmpleadoCatalogoController;
+use App\Http\Controllers\Cliente\DashboardController as ClienteDashboardController;
 
 Route::get('/dashboard', function () {
     if (auth()->user()->rol === 'Admin') {
         return redirect()->route('admin.dashboard');
     }
-    // Si el usuario es Vendedor / Empleado, redirige a su panel
     if (auth()->user()->rol === 'Vendedor') {
         return redirect()->route('empleado.dashboard');
     }
-    return view('dashboard'); // Vista para clientes regulares
+
+    return redirect()->route('cliente.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+// GRUPO PANEL DE CLIENTE CENTRAL BOX
+Route::middleware(['auth', 'verified', 'cliente'])
+    ->prefix('cliente')
+    ->name('cliente.')
+    ->group(function () {
+        Route::get('/dashboard', [ClienteDashboardController::class, 'index'])
+        ->name('dashboard');
+    });
 
 // GRUPO PANEL DE ADMINISTRACIÓN CENTRAL BOX
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -77,8 +88,12 @@ Route::middleware(['auth', 'verified', 'vendedor'])
         Route::get('/ventas/{id}', [VentaController::class, 'show'])
             ->name('ventas.show');
 
-        Route::get('/productos', [ProductoController::class, 'index'])
-            ->name('productos.index');
+        Route::get('/catalogo', [EmpleadoCatalogoController::class, 'index'])
+            ->name('catalogo.index');
+
+        Route::get('/productos', function () {
+            return redirect()->route('empleado.catalogo.index');
+        })->name('productos.index');
 
         Route::get('/stock', [StockController::class, 'index'])
             ->name('stock.index');

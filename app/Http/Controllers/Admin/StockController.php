@@ -3,13 +3,71 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Producto;
 use App\Models\MovimientoInventario;
+use App\Models\Producto;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class StockController extends Controller
 {
+    /**
+     * Obtiene existencias ordenadas por prioridad de reposición y movimientos recientes del Kardex.
+     *
+     * @return array{
+     *     productosStock: Collection<int, Producto>,
+     *     movimientosStock: Collection<int, MovimientoInventario>,
+     *     stockMeta: Collection<int, array{id: int, texto: string, estado_stock: string}>,
+     *     conteoAgotados: int,
+     *     conteoCriticos: int,
+     *     conteoOptimos: int
+     * }
+     */
+    public static function datosConsultaInventario(): array
+    {
+        $productosStock = Producto::with('categoria')
+            ->orderBy('stock', 'asc')
+            ->orderBy('nombre')
+            ->get();
+
+        $movimientosStock = MovimientoInventario::with(['producto', 'usuario'])
+            ->orderBy('id', 'desc')
+            ->take(15)
+            ->get();
+
+        $stockMeta = $productosStock->map(function (Producto $prod): array {
+            $estadoStock = 'optimo';
+            if ($prod->stock <= 0) {
+                $estadoStock = 'agotado';
+            } elseif ($prod->stock <= $prod->stock_minimo) {
+                $estadoStock = 'critico';
+            }
+
+            return [
+                'id' => $prod->id,
+                'texto' => mb_strtolower($prod->nombre . ' ' . ($prod->categoria->nombre ?? '')),
+                'estado_stock' => $estadoStock,
+            ];
+        })->values();
+
+        $conteoAgotados = $productosStock->where('stock', '<=', 0)->count();
+        $conteoCriticos = $productosStock->filter(function (Producto $prod): bool {
+            return $prod->stock > 0 && $prod->stock <= $prod->stock_minimo;
+        })->count();
+        $conteoOptimos = $productosStock->filter(function (Producto $prod): bool {
+            return $prod->stock > $prod->stock_minimo;
+        })->count();
+
+        return compact(
+            'productosStock',
+            'movimientosStock',
+            'stockMeta',
+            'conteoAgotados',
+            'conteoCriticos',
+            'conteoOptimos'
+        );
+    }
+
     public function index()
     {
         $productos = Producto::with('categoria')->orderBy('stock', 'asc')->paginate(12);

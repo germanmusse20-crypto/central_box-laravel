@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     $middleware->alias([
     'admin' => EsAdmin::class,
     'vendedor' => \App\Http\Middleware\EsVendedor::class,
+    'cliente' => \App\Http\Middleware\EsCliente::class,
     ]);
 })
     ->withExceptions(function (Exceptions $exceptions): void {

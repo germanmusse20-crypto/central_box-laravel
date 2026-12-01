@@ -1,4 +1,110 @@
 <style>
+        /* ========================================================
+       BARRA DE NAVEGACIÓN EN CÁPSULA (PILL NAVBAR)
+       ======================================================== */
+    
+    /* 1. Contenedor exterior de la cápsula (Fondo gris suave redondeado) */
+    .cb-capsule-nav {
+        display: inline-flex;
+        align-items: center;
+        background-color: #f1f5f9; /* Gris suave de fondo */
+        border: 1px solid #e2e8f0;
+        border-radius: 9999px;     /* Redondeo completo tipo píldora */
+        padding: 5px 6px;
+        gap: 4px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        list-style: none;
+        margin: 0;
+    }
+
+    /* 2. Etiqueta inicial lateral (Equivalente a MÓDULOS) */
+    .cb-capsule-label {
+        font-size: 11px;
+        font-weight: 800;
+        color: #94a3b8;
+        letter-spacing: 0.8px;
+        padding-left: 12px;
+        padding-right: 8px;
+        text-transform: uppercase;
+        user-select: none;
+    }
+
+    /* 3. Divisor vertical sutil */
+    .cb-capsule-divider {
+        width: 1px;
+        height: 18px;
+        background-color: #cbd5e1;
+        margin-right: 6px;
+    }
+
+    /* 4. Enlace ACTIVO (Píldora verde esmeralda con sombra) */
+    .cb-capsule-item-active {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background-color: #00C897; /* Verde oficial de Central Box */
+        color: #ffffff !important;
+        font-weight: 700;
+        font-size: 13px;
+        text-decoration: none;
+        padding: 7px 16px;
+        border-radius: 9999px;
+        box-shadow: 0 2px 8px rgba(0, 200, 151, 0.35);
+        transition: all 0.2s ease;
+    }
+
+    /* Punto blanco indicador dentro del activo */
+    .cb-capsule-dot {
+        width: 6px;
+        height: 6px;
+        background-color: #ffffff;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    /* Pequeño badge 'ACTIVO' */
+    .cb-capsule-badge {
+        background-color: rgba(0, 0, 0, 0.16);
+        color: #ffffff;
+        font-size: 9px;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 9999px;
+        letter-spacing: 0.5px;
+        margin-left: 2px;
+        text-transform: uppercase;
+    }
+
+    /* 5. Enlaces INACTIVOS (Con íconos discretos y hover interactivo) */
+    .cb-capsule-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #475569;
+        font-weight: 600;
+        font-size: 13px;
+        text-decoration: none;
+        padding: 7px 14px;
+        border-radius: 9999px;
+        transition: all 0.2s ease;
+    }
+
+    .cb-capsule-item i {
+        color: #94a3b8;
+        font-size: 12px;
+        transition: color 0.2s ease;
+    }
+
+    /* Efecto al pasar el cursor: se eleva sutilmente con fondo blanco */
+    .cb-capsule-item:hover {
+        background-color: #ffffff;
+        color: #0f172a;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .cb-capsule-item:hover i {
+        color: #00C897;
+    }
     /* ========================================================
        ESTILOS DEL NAVBAR PÚBLICO - CENTRAL BOX
        Diseño limpio, moderno y orientado a conversión e-commerce
@@ -161,33 +267,43 @@
             </span>
         </a>
 
+                {{-- ========================================== --}}
+        {{-- COLUMNA 2: NAVEGACIÓN EN CÁPSULA ESTILO SENA --}}
         {{-- ========================================== --}}
-        {{-- COLUMNA 2: ENLACES DEL MENÚ PÚBLICO        --}}
-        {{-- ========================================== --}}
-        <ul style="
-            display: flex;
-            align-items: center;
-            gap: 32px;
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        ">
-            <li>
-                <a href="/" class="cb-nav-link-activo">Inicio</a>
-            </li>
-            <li>
-                <a href="#productos" class="cb-nav-link">Productos</a>
-            </li>
-            <li>
-                <a href="#categorias" class="cb-nav-link">Categorías</a>
-            </li>
-            <li>
-                <a href="#promociones" class="cb-nav-link">Promociones</a>
-            </li>
-            <li>
-                <a href="#nosotros" class="cb-nav-link">Nosotros</a>
-            </li>
-        </ul>
+        <nav class="cb-capsule-nav" aria-label="Navegación principal">
+
+            {{-- 1. Inicio (Píldora verde activa) --}}
+            <a href="/" class="cb-capsule-item-active">
+                <span class="cb-capsule-dot"></span>
+                <i class="fa-solid fa-house" style="font-size: 11px;"></i>
+                <span>Inicio</span>
+            </a>
+
+            {{-- 3. Productos (Ícono caja + Texto) --}}
+            <a href="#productos" class="cb-capsule-item">
+                <i class="fa-solid fa-box-open"></i>
+                <span>Productos</span>
+            </a>
+
+            {{-- 4. Categorías (Ícono capas + Texto) --}}
+            <a href="#categorias" class="cb-capsule-item">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Categorías</span>
+            </a>
+
+            {{-- 5. Promociones (Ícono oferta + Texto) --}}
+            <a href="#promociones" class="cb-capsule-item">
+                <i class="fa-solid fa-tags"></i>
+                <span>Promociones</span>
+            </a>
+
+            {{-- 6. Nosotros (Ícono equipo + Texto) --}}
+            <a href="#nosotros" class="cb-capsule-item">
+                <i class="fa-solid fa-users"></i>
+                <span>Nosotros</span>
+            </a>
+
+        </nav>
 
         {{-- ========================================== --}}
         {{-- COLUMNA 3: ACCIONES DE AUTENTICACIÓN Y CARRO --}}

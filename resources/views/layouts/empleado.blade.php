@@ -91,8 +91,8 @@
                 <!-- 3. PRODUCTOS -->
                 <div class="px-3 pt-5 pb-2 text-[11px] font-bold tracking-wider text-gray-400 uppercase">Productos</div>
                 
-                <a href="{{ route('empleado.productos.index') }}" 
-                   class="nav-link-emp flex items-center gap-3 px-3 py-2.5 rounded-xl transition">
+                <a href="{{ route('empleado.catalogo.index') }}" 
+                   class="nav-link-emp flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('empleado.catalogo.*', 'empleado.productos.*') ? 'nav-item-active' : '' }}">
                     <i class="fa-solid fa-boxes-stacked w-5"></i> <span>Catálogo</span>
                 </a>
 
@@ -150,12 +150,38 @@
             </div>
         </header>
 
-        <!-- Contenedor Principal -->
+                <!-- Contenedor Principal -->
         <main class="flex-1 p-8 py-6">
+            @if(session('success'))
+                <div class="mb-6 p-4 bg-emerald-50 border-l-4 border-emerald-500 text-emerald-800 rounded-xl shadow-sm flex items-center gap-3">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                    <span class="text-sm font-medium">{{ session('success') }}</span>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-800 rounded-xl shadow-sm flex items-center gap-3">
+                    <i class="fa-solid fa-triangle-exclamation text-red-600 text-lg"></i>
+                    <span class="text-sm font-medium">{{ session('error') }}</span>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-800 rounded-xl shadow-sm">
+                    <p class="text-sm font-bold mb-1">Revisa los siguientes campos:</p>
+                    <ul class="list-disc list-inside text-xs space-y-1">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             @yield('contenido')
         </main>
 
     </div>
 
+    @stack('scripts')
 </body>
 </html>

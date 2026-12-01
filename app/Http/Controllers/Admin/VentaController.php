@@ -11,10 +11,54 @@ use App\Models\Pago;
 use App\Models\MetodoPago;
 use App\Models\MovimientoInventario;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class VentaController extends Controller
 {
+    /**
+     * Obtiene el historial reciente de ventas de un vendedor junto con metadatos para búsqueda en modal.
+     *
+     * @return array{
+     *     ventasHistorial: Collection<int, Venta>,
+     *     estadosVentas: Collection<int, string>,
+     *     historialMeta: Collection<int, array{id: int, texto: string, estado: string}>
+     * }
+     */
+    public static function datosHistorialVendedor(?int $usuarioId): array
+    {
+        $consulta = Venta::with(['cliente', 'vendedor'])
+            ->withCount('detalles')
+            ->orderBy('id_venta', 'desc');
+
+        if ($usuarioId !== null) {
+            $consulta->where('id_usuario', $usuarioId);
+        }
+
+        $ventasHistorial = $consulta->take(50)->get();
+
+        $estadosVentas = $ventasHistorial
+            ->pluck('estado')
+            ->filter()
+            ->map(function (string $estado): string {
+                return mb_strtolower($estado);
+            })
+            ->unique()
+            ->values();
+
+        $historialMeta = $ventasHistorial->map(function (Venta $venta): array {
+            $clienteNombre = $venta->cliente->nombre ?? 'Consumidor Final';
+
+            return [
+                'id' => (int) $venta->id_venta,
+                'texto' => mb_strtolower('#' . $venta->id_venta . ' ' . $clienteNombre . ' ' . ($venta->tipo_venta ?? '') . ' ' . ($venta->estado ?? '')),
+                'estado' => mb_strtolower((string) $venta->estado),
+            ];
+        })->values();
+
+        return compact('ventasHistorial', 'estadosVentas', 'historialMeta');
+    }
+
     // Historial de Ventas
     public function index(Request $request)
     {
@@ -165,5 +209,6 @@ class VentaController extends Controller
     }
 
     $venta = $query->firstOrFail();
+    return view('admin.Ventas.show', compact('venta'));
     }
 }
