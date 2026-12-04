@@ -43,7 +43,7 @@
                     <p class="text-xs" style="color: var(--cli-text-muted);">Listado completo de compras asociadas a tu cuenta</p>
                 </div>
             </div>
-            <a href="{{ url('/') }}" class="cli-btn-outline">
+            <a href="{{ route('cliente.catalogo.index') }}" class="cli-btn-outline">
                 <i class="fa-solid fa-cart-plus"></i> Seguir comprando
             </a>
         </div>

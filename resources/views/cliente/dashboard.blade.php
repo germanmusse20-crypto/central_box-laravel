@@ -365,7 +365,7 @@
 
     {{-- 3. FILA DE 2 ACCESOS RÁPIDOS --}}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <a href="{{ url('/') }}" class="cli-strip-btn cli-strip-purple">
+        <a href="{{ route('cliente.catalogo.index') }}" class="cli-strip-btn cli-strip-purple">
             <div class="flex items-center gap-3">
                 <span class="text-lg" style="color: var(--cli-accent);">
                     <i class="fa-solid fa-cart-shopping"></i>
