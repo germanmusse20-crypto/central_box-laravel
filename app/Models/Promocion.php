@@ -21,4 +21,10 @@ class Promocion extends Model
     {
         return $this->belongsTo(Producto::class, 'producto_id');
     }
+
+    // Relación: Usuario vendedor que solicitó la promoción
+    public function solicitante()
+    {
+        return $this->belongsTo(User::class, 'solicitado_por');
+    }
 }

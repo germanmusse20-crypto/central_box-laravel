@@ -111,9 +111,17 @@
         color: #b91c1c;
         border: 1px solid #fecaca;
     }
+    @keyframes empPopCheck {
+        0% { transform: scale(0.55); opacity: 0; }
+        65% { transform: scale(1.12); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    .emp-check-pop {
+        animation: empPopCheck 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
 </style>
 
-<div class="w-full max-w-7xl mx-auto space-y-6" x-data="solicitudPromocionForm()">
+<div class="w-full max-w-7xl mx-auto space-y-6" x-data="solicitudPromocionForm()" @keydown.escape.window="cerrarModalConfirmacion(); cerrarModalCancelarSolicitud();">
 
     {{-- ============================================
          CABECERA DEL MÓDULO PROMOCIONES
@@ -185,7 +193,11 @@
                     <p class="text-xs text-gray-500 mt-1">Activa o registra un producto en el inventario antes de enviar una solicitud.</p>
                 </div>
             @else
-                <form method="POST" action="{{ route('empleado.promociones.store') }}" class="emp-promo-layout">
+                <form x-ref="formPromocion"
+                      method="POST"
+                      action="{{ route('empleado.promociones.store') }}"
+                      @submit.prevent="abrirModalConfirmacion()"
+                      class="emp-promo-layout">
                     @csrf
 
                     {{-- COLUMNA IZQUIERDA: CAMPOS DEL FORMULARIO --}}
@@ -414,6 +426,7 @@
                             <th class="px-6 py-3 text-center">Descuento</th>
                             <th class="px-6 py-3">Vigencia</th>
                             <th class="px-6 py-3 text-center">Estado</th>
+                            <th class="px-6 py-3 text-center">Acción</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -449,6 +462,25 @@
                                     <span class="{{ $badgeClass }} inline-block rounded-full px-3 py-1 text-[11px] font-extrabold uppercase">
                                         {{ $solicitud->estado }}
                                     </span>
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    @if($estadoLower === 'pendiente')
+                                        <button type="button"
+                                                @click="abrirModalCancelarSolicitud(@js([
+                                                    'id'        => $solicitud->id,
+                                                    'nombre'    => $solicitud->nombre,
+                                                    'producto'  => $solicitud->producto->nombre ?? 'Producto',
+                                                    'descuento' => (int) $solicitud->descuento,
+                                                    'vigencia'  => $solicitud->fecha_inicio . ' → ' . $solicitud->fecha_fin,
+                                                    'action'    => route('empleado.promociones.destroy', $solicitud->id),
+                                                ]))"
+                                                class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold cursor-pointer transition"
+                                                style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;">
+                                            <i class="fa-solid fa-ban"></i> Cancelar solicitud
+                                        </button>
+                                    @else
+                                        <span class="text-xs font-semibold text-gray-400">Procesada</span>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
@@ -555,6 +587,242 @@
         @endif
     </section>
 
+    {{-- MODAL DE CONFIRMACIÓN PARA ENVIAR SOLICITUD AL ADMIN --}}
+    <div x-show="modalConfirmarSolicitud"
+         x-transition.opacity
+         @click.self="cerrarModalConfirmacion()"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4"
+         style="display: none; background: rgba(15, 23, 42, 0.60); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modalConfirmarPromoTitulo">
+        <div x-show="modalConfirmarSolicitud"
+             x-transition
+             class="bg-white overflow-hidden flex flex-col"
+             style="width: 100%; max-width: 480px; margin: 0 auto; border-radius: 26px; border: 1px solid var(--emp-surface-border); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.38);">
+
+            <!-- Estado 1: Pregunta de confirmación -->
+            <template x-if="!solicitudEnviadaExito">
+                <div>
+                    <div class="px-6 py-5 flex items-center justify-between gap-3"
+                         style="background: var(--emp-hero-gradient); color: #ffffff;">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl emp-icon-box-blue flex items-center justify-center text-lg flex-shrink-0">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 id="modalConfirmarPromoTitulo" class="text-base font-extrabold text-white">
+                                    Confirmar solicitud al Admin
+                                </h3>
+                                <p class="text-xs" style="color: rgba(229, 240, 255, 0.85);">
+                                    Revisa los datos antes de enviar la promoción
+                                </p>
+                            </div>
+                        </div>
+
+                        <button type="button"
+                                @click="cerrarModalConfirmacion()"
+                                class="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer flex-shrink-0"
+                                style="background: rgba(255, 255, 255, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.28);"
+                                aria-label="Cerrar">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+
+                    <div class="p-6 space-y-4">
+                        <div class="p-4 rounded-2xl space-y-2.5"
+                             style="background: var(--emp-modal-body); border: 1px solid var(--emp-surface-border);">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold uppercase text-gray-500">Campaña</span>
+                                <span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-white"
+                                      style="background: var(--emp-cta-bg);"
+                                      x-text="'-' + descuentoSeguro() + '% OFF'"></span>
+                            </div>
+                            <p class="text-sm font-extrabold text-gray-900" x-text="nombre"></p>
+                            <p class="text-xs font-semibold text-gray-600">
+                                Producto: <strong class="text-gray-900" x-text="productoActual().nombre"></strong>
+                            </p>
+                            <div class="pt-2 flex items-center justify-between text-xs border-t border-gray-200/70">
+                                <span class="text-gray-500">
+                                    Vigencia: <strong class="text-gray-800" x-text="fechaInicio"></strong> a <strong class="text-gray-800" x-text="fechaFin"></strong>
+                                </span>
+                                <span class="font-black" style="color: var(--emp-accent-strong);" x-text="'$' + formatearPeso(precioFinal())"></span>
+                            </div>
+                        </div>
+
+                        <p x-show="errorEnvio"
+                           class="p-3 rounded-xl text-xs font-bold bg-red-50 text-red-700 border border-red-200"
+                           x-text="errorEnvio"></p>
+
+                        <div class="flex items-center justify-end gap-3 pt-1">
+                            <button type="button"
+                                    @click="cerrarModalConfirmacion()"
+                                    :disabled="enviandoSolicitud"
+                                    class="px-4 py-2 rounded-full text-xs font-bold cursor-pointer"
+                                    style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1;">
+                                Cancelar
+                            </button>
+                            <button type="button"
+                                    @click="confirmarEnvioSolicitud()"
+                                    :disabled="enviandoSolicitud"
+                                    class="emp-btn-primary"
+                                    style="padding: 9px 18px; font-size: 12.5px;">
+                                <i class="fa-solid" :class="enviandoSolicitud ? 'fa-spinner fa-spin' : 'fa-check'"></i>
+                                <span x-text="enviandoSolicitud ? 'Enviando...' : 'Confirmar envío'"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Estado 2: Éxito con chulito ✓ -->
+            <template x-if="solicitudEnviadaExito">
+                <div class="text-center flex flex-col items-center justify-center space-y-4" style="padding: 32px 26px;">
+                    <div class="emp-check-pop flex items-center justify-center shadow-lg"
+                         style="width: 72px; height: 72px; border-radius: 9999px; background: linear-gradient(135deg, #22c55e 0%, #059669 100%); color: #ffffff; font-size: 32px; box-shadow: 0 14px 28px -8px rgba(5, 150, 105, 0.45);">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+
+                    <div class="space-y-1">
+                        <span class="emp-promo-status-aprobada inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase">
+                            <i class="fa-solid fa-circle-check"></i> Enviada correctamente
+                        </span>
+                        <h3 class="text-lg font-extrabold text-gray-900 pt-1">
+                            ¡Solicitud enviada al Administrador!
+                        </h3>
+                        <p class="text-xs text-gray-500 leading-relaxed max-w-sm">
+                            La promoción <strong class="text-gray-800" x-text="nombre"></strong> fue enviada exitosamente y quedó en estado <strong>Pendiente</strong> para aprobación del Admin.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            @click="finalizarConfirmacion()"
+                            class="emp-btn-primary"
+                            style="padding: 10px 24px;">
+                        <i class="fa-solid fa-check"></i> Aceptar
+                    </button>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    {{-- MODAL DE CONFIRMACIÓN PARA CANCELAR SOLICITUD DE PROMOCIÓN --}}
+    <div x-show="modalCancelarSolicitud"
+         x-transition.opacity
+         @click.self="cerrarModalCancelarSolicitud()"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4"
+         style="display: none; background: rgba(15, 23, 42, 0.60); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modalCancelarSolicitudTitulo">
+        <div x-show="modalCancelarSolicitud"
+             x-transition
+             class="bg-white overflow-hidden flex flex-col"
+             style="width: 100%; max-width: 460px; margin: 0 auto; border-radius: 26px; border: 1px solid #fecaca; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.38);">
+
+            <!-- Estado 1: Pregunta de confirmación -->
+            <template x-if="!cancelacionExito && solicitudACancelar">
+                <div>
+                    <div class="px-6 py-5 flex items-center justify-between gap-3"
+                         style="background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); border-bottom: 1px solid #fecdd3;">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white text-lg flex-shrink-0"
+                                 style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); box-shadow: 0 8px 18px -6px rgba(220, 38, 38, 0.45);">
+                                <i class="fa-solid fa-ban"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 id="modalCancelarSolicitudTitulo" class="text-base font-extrabold text-gray-900">
+                                    Cancelar solicitud
+                                </h3>
+                                <p class="text-xs text-red-700">
+                                    ¿Seguro que deseas retirar esta promoción?
+                                </p>
+                            </div>
+                        </div>
+
+                        <button type="button"
+                                @click="cerrarModalCancelarSolicitud()"
+                                class="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer flex-shrink-0"
+                                style="background: rgba(255, 255, 255, 0.85); color: #0f172a; border: 1px solid #fecdd3;"
+                                aria-label="Cerrar">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+
+                    <div class="p-6 space-y-4">
+                        <div class="p-4 rounded-2xl space-y-2"
+                             style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold uppercase text-gray-500">Promoción</span>
+                                <span class="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-white"
+                                      style="background: var(--emp-cta-bg);"
+                                      x-text="'-' + solicitudACancelar.descuento + '% OFF'"></span>
+                            </div>
+                            <p class="text-sm font-extrabold text-gray-900" x-text="solicitudACancelar.nombre"></p>
+                            <p class="text-xs text-gray-600">
+                                Producto: <strong class="text-gray-900" x-text="solicitudACancelar.producto"></strong>
+                            </p>
+                            <p class="text-[11px] text-gray-500">
+                                Vigencia: <strong class="text-gray-700" x-text="solicitudACancelar.vigencia"></strong>
+                            </p>
+                        </div>
+
+                        <p x-show="errorCancelacion"
+                           class="p-3 rounded-xl text-xs font-bold bg-red-50 text-red-700 border border-red-200"
+                           x-text="errorCancelacion"></p>
+
+                        <div class="flex items-center justify-end gap-3 pt-1">
+                            <button type="button"
+                                    @click="cerrarModalCancelarSolicitud()"
+                                    :disabled="cancelandoSolicitud"
+                                    class="px-4 py-2 rounded-full text-xs font-bold cursor-pointer"
+                                    style="background: #ffffff; color: #334155; border: 1px solid #cbd5e1;">
+                                Volver
+                            </button>
+                            <button type="button"
+                                    @click="confirmarCancelarSolicitud()"
+                                    :disabled="cancelandoSolicitud"
+                                    class="inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-extrabold text-white cursor-pointer shadow-md"
+                                    style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                                <i class="fa-solid" :class="cancelandoSolicitud ? 'fa-spinner fa-spin' : 'fa-check'"></i>
+                                <span x-text="cancelandoSolicitud ? 'Cancelando...' : 'Confirmar cancelación'"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Estado 2: Cancelada exitosamente con chulito ✓ -->
+            <template x-if="cancelacionExito && solicitudACancelar">
+                <div class="text-center flex flex-col items-center justify-center space-y-4" style="padding: 32px 26px;">
+                    <div class="emp-check-pop flex items-center justify-center shadow-lg"
+                         style="width: 72px; height: 72px; border-radius: 9999px; background: linear-gradient(135deg, #22c55e 0%, #059669 100%); color: #ffffff; font-size: 32px; box-shadow: 0 14px 28px -8px rgba(5, 150, 105, 0.45);">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+
+                    <div class="space-y-1">
+                        <span class="emp-promo-status-aprobada inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase">
+                            <i class="fa-solid fa-circle-check"></i> Cancelado exitosamente
+                        </span>
+                        <h3 class="text-lg font-extrabold text-gray-900 pt-1">
+                            ¡Solicitud cancelada exitosamente!
+                        </h3>
+                        <p class="text-xs text-gray-500 leading-relaxed max-w-sm">
+                            La solicitud <strong class="text-gray-800" x-text="solicitudACancelar.nombre"></strong> fue cancelada y retirada de la cola de aprobación.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            @click="finalizarCancelacion()"
+                            class="emp-btn-primary"
+                            style="padding: 10px 24px;">
+                        <i class="fa-solid fa-check"></i> Aceptar
+                    </button>
+                </div>
+            </template>
+        </div>
+    </div>
+
 </div>
 
 @push('scripts')
@@ -570,6 +838,15 @@
             fechaInicio: '{{ old('fecha_inicio', now()->toDateString()) }}',
             fechaFin: '{{ old('fecha_fin', now()->addDays(7)->toDateString()) }}',
             descripcion: @json(old('descripcion', '')),
+            modalConfirmarSolicitud: false,
+            solicitudEnviadaExito: false,
+            enviandoSolicitud: false,
+            errorEnvio: '',
+            modalCancelarSolicitud: false,
+            solicitudACancelar: null,
+            cancelacionExito: false,
+            cancelandoSolicitud: false,
+            errorCancelacion: '',
             productoActual() {
                 return this.productos.find((p) => String(p.id) === String(this.productoId)) || {
                     id: 0,
@@ -589,6 +866,115 @@
             },
             formatearPeso(valor) {
                 return Math.round(Number(valor) || 0).toLocaleString('es-CO');
+            },
+            abrirModalConfirmacion() {
+                const form = this.$refs.formPromocion;
+                if (form && !form.reportValidity()) {
+                    return;
+                }
+                this.errorEnvio = '';
+                this.solicitudEnviadaExito = false;
+                this.enviandoSolicitud = false;
+                this.modalConfirmarSolicitud = true;
+            },
+            cerrarModalConfirmacion() {
+                if (this.solicitudEnviadaExito) {
+                    this.finalizarConfirmacion();
+                    return;
+                }
+                if (!this.enviandoSolicitud) {
+                    this.modalConfirmarSolicitud = false;
+                }
+            },
+            async confirmarEnvioSolicitud() {
+                if (this.enviandoSolicitud) {
+                    return;
+                }
+                this.enviandoSolicitud = true;
+                this.errorEnvio = '';
+
+                try {
+                    const form = this.$refs.formPromocion;
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: new FormData(form),
+                    });
+
+                    const payload = await response.json().catch(() => ({}));
+
+                    if (!response.ok) {
+                        const firstError = payload.errors ? Object.values(payload.errors).flat()[0] : null;
+                        this.errorEnvio = firstError || payload.message || 'No se pudo enviar la solicitud. Verifica los datos.';
+                        this.enviandoSolicitud = false;
+                        return;
+                    }
+
+                    this.solicitudEnviadaExito = true;
+                } catch (e) {
+                    this.errorEnvio = 'Ocurrió un error de conexión al enviar la solicitud.';
+                } finally {
+                    this.enviandoSolicitud = false;
+                }
+            },
+            finalizarConfirmacion() {
+                this.modalConfirmarSolicitud = false;
+                window.location.reload();
+            },
+            abrirModalCancelarSolicitud(solicitud) {
+                this.solicitudACancelar = solicitud;
+                this.errorCancelacion = '';
+                this.cancelacionExito = false;
+                this.cancelandoSolicitud = false;
+                this.modalCancelarSolicitud = true;
+            },
+            cerrarModalCancelarSolicitud() {
+                if (this.cancelacionExito) {
+                    this.finalizarCancelacion();
+                    return;
+                }
+                if (!this.cancelandoSolicitud) {
+                    this.modalCancelarSolicitud = false;
+                }
+            },
+            async confirmarCancelarSolicitud() {
+                if (this.cancelandoSolicitud || !this.solicitudACancelar) {
+                    return;
+                }
+                this.cancelandoSolicitud = true;
+                this.errorCancelacion = '';
+
+                try {
+                    const response = await fetch(this.solicitudACancelar.action, {
+                        method: 'DELETE',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        },
+                    });
+
+                    const payload = await response.json().catch(() => ({}));
+
+                    if (!response.ok) {
+                        this.errorCancelacion = payload.message || 'No se pudo cancelar la solicitud.';
+                        this.cancelandoSolicitud = false;
+                        return;
+                    }
+
+                    this.cancelacionExito = true;
+                } catch (e) {
+                    this.errorCancelacion = 'Ocurrió un error de conexión al cancelar la solicitud.';
+                } finally {
+                    this.cancelandoSolicitud = false;
+                }
+            },
+            finalizarCancelacion() {
+                this.modalCancelarSolicitud = false;
+                window.location.reload();
             },
         };
     }

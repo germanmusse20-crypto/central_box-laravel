@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Empleado;
 use App\Http\Controllers\Controller;
 use App\Models\Producto;
 use App\Models\Promocion;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,7 +48,7 @@ class PromocionController extends Controller
     /**
      * Registra una nueva solicitud de promoción del vendedor para aprobación del administrador.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'producto_id'  => 'required|integer|exists:productos,id',
@@ -68,6 +69,12 @@ class PromocionController extends Controller
         $producto = Producto::where('activo', true)->find($validated['producto_id']);
 
         if (! $producto) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'El producto seleccionado no está activo o disponible.',
+                ], 422);
+            }
+
             return back()
                 ->with('error', 'El producto seleccionado no está activo o disponible.')
                 ->withInput();
@@ -96,8 +103,54 @@ class PromocionController extends Controller
             ]);
         });
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok'      => true,
+                'message' => '¡Solicitud enviada al Administrador exitosamente!',
+            ], 201);
+        }
+
         return redirect()
             ->route('empleado.promociones.index')
             ->with('success', '¡Solicitud de promoción enviada al administrador para su aprobación!');
+    }
+
+    /**
+     * Cancela una solicitud de promoción pendiente enviada por el vendedor autenticado.
+     */
+    public function destroy(Request $request, int $id): RedirectResponse|JsonResponse
+    {
+        $promocion = Promocion::where('id', $id)
+            ->where('solicitado_por', Auth::id())
+            ->firstOrFail();
+
+        if ($promocion->estado !== 'pendiente') {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Solo puedes cancelar solicitudes que aún estén en estado pendiente.',
+                ], 422);
+            }
+
+            return back()->with('error', 'Solo puedes cancelar solicitudes que aún estén en estado pendiente.');
+        }
+
+        DB::transaction(function () use ($promocion): void {
+            DB::table('solicitud_promocion')
+                ->where('id_promocion', $promocion->id)
+                ->delete();
+
+            $promocion->delete();
+        });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok'      => true,
+                'message' => '¡Solicitud cancelada exitosamente!',
+            ]);
+        }
+
+        return redirect()
+            ->route('empleado.promociones.index')
+            ->with('success', '¡Solicitud de promoción cancelada exitosamente!');
     }
 }

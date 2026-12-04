@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\VentaController;
 use App\Http\Controllers\Admin\ReporteController;
 use App\Http\Controllers\Admin\MetodoPagoController;
 use App\Http\Controllers\Admin\PerfilController;
+use App\Http\Controllers\Admin\PromocionController as AdminPromocionController;
 use App\Http\Controllers\Empleado\DashboardController as EmpleadoDashboardController;
 use App\Http\Controllers\Empleado\PromocionController as EmpleadoPromocionController;
 use App\Http\Controllers\Empleado\CatalogoController as EmpleadoCatalogoController;
@@ -103,6 +104,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // 12. Mi Perfil de Administrador
     Route::get('perfil', [PerfilController::class, 'index'])->name('perfil.index');
     Route::put('perfil', [PerfilController::class, 'update'])->name('perfil.update');
+    // 13. Aprobación de promociones solicitadas por vendedores
+    Route::post('promociones/{id}/aprobar', [AdminPromocionController::class, 'aprobar'])->name('promociones.aprobar');
+    Route::post('promociones/{id}/rechazar', [AdminPromocionController::class, 'rechazar'])->name('promociones.rechazar');
 });
 
 // GRUPO PANEL OPERATIVO DE EMPLEADOS / VENDEDORES
@@ -149,6 +153,8 @@ Route::middleware(['auth', 'verified', 'vendedor'])
             ->name('promociones.index');
         Route::post('/promociones', [EmpleadoPromocionController::class, 'store'])
             ->name('promociones.store');
+        Route::delete('/promociones/{id}', [EmpleadoPromocionController::class, 'destroy'])
+            ->name('promociones.destroy');
 });
 // Ruta pública: Catálogo filtrado por categoría
 use App\Http\Controllers\CatalogoController;
