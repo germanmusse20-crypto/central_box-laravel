@@ -47,6 +47,8 @@ Route::middleware(['auth', 'verified', 'cliente'])
 
         Route::get('/mis-compras', [ClienteCompraController::class, 'index'])
             ->name('compras.index');
+        Route::post('/mis-compras', [ClienteCompraController::class, 'store'])
+            ->name('compras.store');
         Route::get('/mis-compras/{id}', [ClienteCompraController::class, 'show'])
             ->name('compras.show');
 

@@ -12,6 +12,9 @@
         })
         ->orderBy('fecha_fin')
         ->get();
+    $metodosPagoCliente = \App\Models\MetodoPago::whereIn('estado', ['activo', 'active'])
+        ->orderBy('nombre')
+        ->get();
 @endphp
 <!DOCTYPE html>
 <html lang="es">
@@ -763,7 +766,11 @@
         }
     </style>
 </head>
-<body class="flex antialiased text-gray-800 cli-theme {{ $temaCliente }}" x-data="{ modalPromociones: false }" @keydown.escape.window="modalPromociones = false">
+<body class="flex antialiased text-gray-800 cli-theme {{ $temaCliente }}"
+      x-data="clienteLayoutState()"
+      @keydown.escape.window="modalPromociones = false; modalCarrito = false"
+      @cb-abrir-carrito.window="cargarCarrito(); modalCarrito = true"
+      @cb-agregar-carrito.window="agregarItemCarrito($event.detail.producto, $event.detail.cantidad)">
 
     <!-- 1. BARRA LATERAL EXCLUSIVA PARA EL CLIENTE -->
     <aside class="sidebar w-64 flex-shrink-0 flex flex-col justify-between py-6 px-4 text-gray-300 sticky top-0 h-screen overflow-y-auto overflow-x-hidden">
@@ -866,10 +873,14 @@
                     @endif
                 </button>
 
-                <a href="{{ route('cliente.catalogo.index') }}" class="cli-icon-btn" title="Explorar catálogo">
+                <button type="button"
+                        @click="cargarCarrito(); modalCarrito = true"
+                        class="cli-icon-btn cursor-pointer"
+                        title="Ver mi carrito de compras"
+                        aria-label="Ver mi carrito de compras">
                     <i class="fa-solid fa-cart-shopping text-base"></i>
-                    <span class="cli-cart-count">0</span>
-                </a>
+                    <span class="cli-cart-count" x-text="cantidadTotalCarrito()">0</span>
+                </button>
 
                 <div class="h-6 w-px bg-gray-200 mx-1"></div>
 
@@ -1085,6 +1096,278 @@
             </div>
         </div>
     </div>
+
+    <!-- MODAL DE CARRITO DE COMPRAS Y PAGO -->
+    <div x-show="modalCarrito"
+         x-transition.opacity
+         @click.self="modalCarrito = false"
+         class="cli-no-print fixed inset-0 z-50 flex items-center justify-center p-4"
+         style="display: none; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modalCarritoTitulo">
+        <div x-show="modalCarrito"
+             x-transition
+             class="w-full max-w-2xl bg-white overflow-hidden flex flex-col"
+             style="max-height: 88vh; border-radius: 24px; border: 1px solid var(--cli-border-strong); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);">
+
+            <!-- Cabecera -->
+            <div class="px-6 py-5 flex items-center justify-between gap-4"
+                 style="background: var(--cli-hero-bg); border-bottom: 1px solid var(--cli-border);">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="cli-icon-box cli-icon-box--purple">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="modalCarritoTitulo" class="text-lg font-extrabold" style="color: var(--cli-text-dark);">
+                                Mi Carrito de Compras
+                            </h2>
+                            <span x-show="cantidadTotalCarrito() > 0" class="cli-badge-purple"
+                                  x-text="cantidadTotalCarrito() + (cantidadTotalCarrito() === 1 ? ' producto' : ' productos')"></span>
+                        </div>
+                        <p class="text-xs mt-0.5" style="color: var(--cli-text-muted);">
+                            Revisa tus productos seleccionados y procede a pagar cuando estés listo
+                        </p>
+                    </div>
+                </div>
+
+                <button type="button"
+                        @click="modalCarrito = false"
+                        class="w-9 h-9 rounded-full flex items-center justify-center transition cursor-pointer flex-shrink-0"
+                        style="background: rgba(255, 255, 255, 0.85); color: var(--cli-text-dark); border: 1px solid var(--cli-border-strong);"
+                        aria-label="Cerrar carrito">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Cuerpo del Carrito -->
+            <div class="p-6 overflow-y-auto space-y-4">
+                <template x-if="carritoItems.length === 0">
+                    <div class="rounded-2xl p-6 text-center flex flex-col items-center justify-center space-y-3"
+                         style="background: var(--cli-kpi-primary-bg); border: 1px solid var(--cli-kpi-primary-border);">
+                        <div class="cli-icon-box cli-icon-box--soft-purple" style="width: 56px; height: 56px; border-radius: 18px; font-size: 22px;">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                        <h3 class="text-base font-extrabold" style="color: var(--cli-text-dark);">
+                            Tu carrito está vacío
+                        </h3>
+                        <p class="text-xs max-w-md leading-relaxed" style="color: var(--cli-text-muted);">
+                            Agrega productos desde el catálogo para preparar tu pedido y pagarlo en segundos.
+                        </p>
+                        <a href="{{ route('cliente.catalogo.index') }}" @click="modalCarrito = false" class="cli-btn-primary">
+                            <i class="fa-solid fa-table-cells"></i> Ir al catálogo
+                        </a>
+                    </div>
+                </template>
+
+                <template x-if="carritoItems.length > 0">
+                    <div class="space-y-4">
+                        <div class="space-y-3">
+                            <template x-for="(item, index) in carritoItems" :key="item.id">
+                                <div class="rounded-2xl p-3 flex items-center justify-between gap-3"
+                                     style="background: var(--cli-surface-soft); border: 1px solid var(--cli-border);">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="flex items-center justify-center overflow-hidden flex-shrink-0"
+                                             style="width: 52px; height: 52px; border-radius: 14px; background: #ffffff; border: 1px solid var(--cli-border);">
+                                            <template x-if="item.imagen">
+                                                <img :src="item.imagen" :alt="item.nombre" class="w-full h-full object-cover">
+                                            </template>
+                                            <template x-if="!item.imagen">
+                                                <i class="fa-solid fa-box text-lg text-gray-300"></i>
+                                            </template>
+                                        </div>
+
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-extrabold truncate" style="color: var(--cli-text-dark);" x-text="item.nombre"></p>
+                                            <p class="text-xs font-bold" style="color: var(--cli-accent);" x-text="'$ ' + formatearPeso(item.precio) + ' c/u'"></p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center gap-3 flex-shrink-0">
+                                        <div class="flex items-center overflow-hidden"
+                                             style="border: 1px solid var(--cli-border-strong); border-radius: 9999px; background: #ffffff;">
+                                            <button type="button"
+                                                    @click="cambiarCantidadCarrito(index, -1)"
+                                                    class="px-2.5 py-1 text-xs font-extrabold cursor-pointer"
+                                                    style="color: var(--cli-text-dark);">−</button>
+                                            <span class="px-2 text-xs font-extrabold" style="color: var(--cli-text-dark);" x-text="item.cantidad"></span>
+                                            <button type="button"
+                                                    @click="cambiarCantidadCarrito(index, 1)"
+                                                    class="px-2.5 py-1 text-xs font-extrabold cursor-pointer"
+                                                    style="color: var(--cli-text-dark);">+</button>
+                                        </div>
+
+                                        <span class="text-sm font-black text-right" style="min-width: 82px; color: #059669;"
+                                              x-text="'$ ' + formatearPeso(item.precio * item.cantidad)"></span>
+
+                                        <button type="button"
+                                                @click="eliminarItemCarrito(index)"
+                                                class="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition"
+                                                style="background: #fef2f2; color: #dc2626;"
+                                                title="Quitar producto">
+                                            <i class="fa-solid fa-trash-can text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Método de pago y formulario de pago -->
+                        <form method="POST" action="{{ route('cliente.compras.store') }}" class="space-y-4">
+                            @csrf
+                            <input type="hidden" name="origen" value="carrito">
+
+                            <template x-for="(item, idx) in carritoItems" :key="'input-' + item.id">
+                                <div>
+                                    <input type="hidden" :name="'productos[' + idx + '][id]'" :value="item.id">
+                                    <input type="hidden" :name="'productos[' + idx + '][cantidad]'" :value="item.cantidad">
+                                </div>
+                            </template>
+
+                            <div class="rounded-2xl p-4 space-y-3"
+                                 style="background: #ffffff; border: 1px solid var(--cli-border-strong);">
+                                <label class="block text-xs font-extrabold uppercase tracking-wider" style="color: var(--cli-text-dark);">
+                                    <i class="fa-solid fa-credit-card mr-1" style="color: var(--cli-accent);"></i> Selecciona el método de pago
+                                </label>
+
+                                @if($metodosPagoCliente->isNotEmpty())
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        @foreach($metodosPagoCliente as $metodo)
+                                            <label class="flex items-center gap-3 p-3 rounded-2xl cursor-pointer transition"
+                                                   style="border: 1px solid var(--cli-border-strong); background: var(--cli-surface-soft);">
+                                                <input type="radio"
+                                                       name="id_metodo_pago"
+                                                       value="{{ $metodo->id }}"
+                                                       x-model="metodoPagoCarrito"
+                                                       required
+                                                       style="accent-color: var(--cli-accent);">
+                                                <span class="text-xs font-bold" style="color: var(--cli-text-dark);">{{ $metodo->nombre }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-xs font-semibold" style="color: #dc2626;">
+                                        No hay métodos de pago activos disponibles en este momento.
+                                    </p>
+                                @endif
+                            </div>
+
+                            <div class="rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"
+                                 style="background: var(--cli-kpi-primary-bg); border: 1px solid var(--cli-kpi-primary-border);">
+                                <div>
+                                    <span class="block text-xs font-bold uppercase" style="color: var(--cli-text-muted);">Total a pagar (IVA incluido)</span>
+                                    <span class="text-2xl font-black" style="color: #059669;" x-text="'$ ' + formatearPeso(totalCarrito())"></span>
+                                </div>
+
+                                <div class="flex items-center gap-3">
+                                    <button type="button"
+                                            @click="vaciarCarrito()"
+                                            class="px-4 py-2 rounded-full text-xs font-bold cursor-pointer"
+                                            style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;">
+                                        Vaciar
+                                    </button>
+
+                                    @if($metodosPagoCliente->isNotEmpty())
+                                        <button type="submit" class="cli-btn-primary">
+                                            <i class="fa-solid fa-lock"></i> Proceder a pagar
+                                        </button>
+                                    @endif
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function clienteLayoutState() {
+            const storageKey = 'central_box_carrito';
+
+            return {
+                modalPromociones: false,
+                modalCarrito: false,
+                carritoItems: [],
+                metodoPagoCarrito: '{{ $metodosPagoCliente->first()->id ?? '' }}',
+                init() {
+                    @if(session('clear_cliente_cart'))
+                        localStorage.removeItem(storageKey);
+                    @endif
+                    this.cargarCarrito();
+                },
+                cargarCarrito() {
+                    try {
+                        const raw = localStorage.getItem(storageKey);
+                        const parsed = raw ? JSON.parse(raw) : [];
+                        this.carritoItems = Array.isArray(parsed) ? parsed : [];
+                    } catch (e) {
+                        this.carritoItems = [];
+                    }
+                },
+                guardarCarrito() {
+                    localStorage.setItem(storageKey, JSON.stringify(this.carritoItems));
+                },
+                agregarItemCarrito(producto, cantidad = 1) {
+                    this.cargarCarrito();
+                    const qty = Math.max(1, Number(cantidad) || 1);
+                    const maxStock = Number(producto.stock) || 999;
+                    const idx = this.carritoItems.findIndex((item) => String(item.id) === String(producto.id));
+
+                    if (idx !== -1) {
+                        const nuevaCant = Math.min(maxStock, (Number(this.carritoItems[idx].cantidad) || 1) + qty);
+                        this.carritoItems[idx].cantidad = nuevaCant;
+                        this.carritoItems[idx].stock = maxStock;
+                        this.carritoItems[idx].precio = Number(producto.precio);
+                        this.carritoItems[idx].imagen = producto.imagen || this.carritoItems[idx].imagen || '';
+                    } else {
+                        this.carritoItems.push({
+                            id: producto.id,
+                            nombre: producto.nombre,
+                            precio: Number(producto.precio),
+                            imagen: producto.imagen || '',
+                            stock: maxStock,
+                            cantidad: Math.min(maxStock, qty),
+                        });
+                    }
+
+                    this.guardarCarrito();
+                },
+                cambiarCantidadCarrito(index, delta) {
+                    const item = this.carritoItems[index];
+                    if (!item) {
+                        return;
+                    }
+                    const nueva = (Number(item.cantidad) || 1) + delta;
+                    if (nueva <= 0) {
+                        this.carritoItems.splice(index, 1);
+                    } else {
+                        const maxStock = Number(item.stock) || 999;
+                        item.cantidad = Math.min(maxStock, nueva);
+                    }
+                    this.guardarCarrito();
+                },
+                eliminarItemCarrito(index) {
+                    this.carritoItems.splice(index, 1);
+                    this.guardarCarrito();
+                },
+                vaciarCarrito() {
+                    this.carritoItems = [];
+                    this.guardarCarrito();
+                },
+                cantidadTotalCarrito() {
+                    return this.carritoItems.reduce((total, item) => total + (Number(item.cantidad) || 0), 0);
+                },
+                totalCarrito() {
+                    return this.carritoItems.reduce((total, item) => total + ((Number(item.precio) || 0) * (Number(item.cantidad) || 0)), 0);
+                },
+                formatearPeso(valor) {
+                    return Math.round(Number(valor) || 0).toLocaleString('es-CO');
+                },
+            };
+        }
+    </script>
 
     @stack('scripts')
 </body>
