@@ -23,6 +23,7 @@ class PromocionController extends Controller
 
         $promociones = Promocion::with(['producto.categoria'])
             ->where('estado', 'aprobada')
+            ->where('activa', true)
             ->whereDate('fecha_inicio', '<=', $hoy)
             ->whereDate('fecha_fin', '>=', $hoy)
             ->whereHas('producto', function ($consulta): void {
@@ -89,6 +90,7 @@ class PromocionController extends Controller
                 'fecha_inicio'   => $validated['fecha_inicio'],
                 'fecha_fin'      => $validated['fecha_fin'],
                 'estado'         => 'pendiente',
+                'activa'         => true,
                 'solicitado_por' => Auth::id(),
             ]);
 

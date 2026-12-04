@@ -20,6 +20,7 @@ class CatalogoController extends Controller
             'categoria',
             'promociones' => function ($consulta) use ($hoy): void {
                 $consulta->where('estado', 'aprobada')
+                    ->where('activa', true)
                     ->whereDate('fecha_inicio', '<=', $hoy)
                     ->whereDate('fecha_fin', '>=', $hoy);
             },

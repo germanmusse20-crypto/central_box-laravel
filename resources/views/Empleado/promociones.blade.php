@@ -111,6 +111,11 @@
         color: #b91c1c;
         border: 1px solid #fecaca;
     }
+    .emp-promo-status-desactivada {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
     @keyframes empPopCheck {
         0% { transform: scale(0.55); opacity: 0; }
         65% { transform: scale(1.12); opacity: 1; }
@@ -433,10 +438,13 @@
                         @foreach($misSolicitudes as $solicitud)
                             @php
                                 $estadoLower = strtolower((string) $solicitud->estado);
-                                $badgeClass = match ($estadoLower) {
-                                    'aprobada'  => 'emp-promo-status-aprobada',
-                                    'rechazada' => 'emp-promo-status-rechazada',
-                                    default     => 'emp-promo-status-pendiente',
+                                $estaDesactivada = ($estadoLower === 'aprobada' && ! $solicitud->activa);
+                                $estadoTexto = $estaDesactivada ? 'DESACTIVADA' : $solicitud->estado;
+                                $badgeClass = match (true) {
+                                    $estaDesactivada             => 'emp-promo-status-desactivada',
+                                    $estadoLower === 'aprobada'  => 'emp-promo-status-aprobada',
+                                    $estadoLower === 'rechazada' => 'emp-promo-status-rechazada',
+                                    default                      => 'emp-promo-status-pendiente',
                                 };
                             @endphp
                             <tr class="hover:bg-gray-50/70 transition">
@@ -460,7 +468,7 @@
                                 </td>
                                 <td class="px-6 py-4 text-center">
                                     <span class="{{ $badgeClass }} inline-block rounded-full px-3 py-1 text-[11px] font-extrabold uppercase">
-                                        {{ $solicitud->estado }}
+                                        {{ $estadoTexto }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 text-center">

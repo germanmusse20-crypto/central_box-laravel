@@ -104,9 +104,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // 12. Mi Perfil de Administrador
     Route::get('perfil', [PerfilController::class, 'index'])->name('perfil.index');
     Route::put('perfil', [PerfilController::class, 'update'])->name('perfil.update');
-    // 13. Aprobación de promociones solicitadas por vendedores
+    // 13. Gestión y aprobación de promociones de vendedores
+    Route::get('promociones', [AdminPromocionController::class, 'index'])->name('promociones.index');
     Route::post('promociones/{id}/aprobar', [AdminPromocionController::class, 'aprobar'])->name('promociones.aprobar');
     Route::post('promociones/{id}/rechazar', [AdminPromocionController::class, 'rechazar'])->name('promociones.rechazar');
+    Route::post('promociones/{id}/toggle-activa', [AdminPromocionController::class, 'toggleActiva'])->name('promociones.toggle');
+    Route::delete('promociones/{id}', [AdminPromocionController::class, 'destroy'])->name('promociones.destroy');
 });
 
 // GRUPO PANEL OPERATIVO DE EMPLEADOS / VENDEDORES
@@ -171,7 +174,11 @@ Route::get('/', function () {
         $categorias = Categoria::withCount([
             'productos' => fn ($consulta) => $consulta->where('activo', true),
         ])->take(4)->get();
-        $promociones = Promocion::with('producto.categoria')->where('estado', 'aprobada')->take(3)->get();
+        $promociones = Promocion::with('producto.categoria')
+            ->where('estado', 'aprobada')
+            ->where('activa', true)
+            ->take(3)
+            ->get();
     } catch (\Exception $e) {
         // Si hay algún problema con la BD, enviamos colecciones vacías
         $productos = collect();

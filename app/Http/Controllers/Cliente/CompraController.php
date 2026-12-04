@@ -89,6 +89,7 @@ class CompraController extends Controller
 
                 $promoActiva = $producto->promociones()
                     ->where('estado', 'aprobada')
+                    ->where('activa', true)
                     ->whereDate('fecha_inicio', '<=', $hoy)
                     ->whereDate('fecha_fin', '>=', $hoy)
                     ->orderByDesc('descuento')

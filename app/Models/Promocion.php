@@ -12,8 +12,12 @@ class Promocion extends Model
     protected $table = 'promociones';
 
     protected $fillable = [
-        'producto_id', 'nombre', 'descripcion', 'descuento', 
-        'fecha_inicio', 'fecha_fin', 'estado', 'solicitado_por'
+        'producto_id', 'nombre', 'descripcion', 'descuento',
+        'fecha_inicio', 'fecha_fin', 'estado', 'activa', 'solicitado_por',
+    ];
+
+    protected $casts = [
+        'activa' => 'boolean',
     ];
 
     // Relación: La promoción pertenece a un producto

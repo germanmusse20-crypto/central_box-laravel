@@ -17,6 +17,7 @@ class PromocionController extends Controller
 
         $promociones = Promocion::with(['producto.categoria'])
             ->where('estado', 'aprobada')
+            ->where('activa', true)
             ->whereDate('fecha_inicio', '<=', $hoy)
             ->whereDate('fecha_fin', '>=', $hoy)
             ->whereHas('producto', function ($consulta): void {

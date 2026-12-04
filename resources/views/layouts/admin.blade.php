@@ -6,6 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('titulo', 'Panel Administrativo') - Central Box</title>
     
     <!-- Fuentes e Iconos -->
@@ -165,6 +166,17 @@
 
                 <a href="{{ route('admin.reportes.index') }}" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.reportes.*') ? 'nav-item-active' : '' }}">
                     <i class="fa-solid fa-file-invoice-dollar w-5"></i> <span>Reporte & Ganancias</span>
+                </a>
+
+                <a href="{{ route('admin.promociones.index') }}" class="nav-item flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg transition {{ request()->routeIs('admin.promociones.*') ? 'nav-item-active' : '' }}">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-tags w-5"></i> <span>Gestión de Promociones</span>
+                    </span>
+                    @if(($alertasAdmin['promociones']['total'] ?? 0) > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold" style="background: #9333ea; color: #ffffff;">
+                            {{ $alertasAdmin['promociones']['total'] }}
+                        </span>
+                    @endif
                 </a>
 
                 <!-- 3. SECCIÓN: ADMINISTRACIÓN -->
@@ -439,6 +451,9 @@
                             <i class="fa-solid fa-tags text-purple-600"></i>
                             Promociones solicitadas por vendedores ({{ $alertasAdmin['promociones']['total'] }})
                         </h3>
+                        <a href="{{ route('admin.promociones.index') }}" class="text-xs font-bold text-[#009e77] hover:underline">
+                            Ver gestión completa →
+                        </a>
                     </div>
 
                     @forelse($alertasAdmin['promociones']['solicitudes'] as $promoSol)

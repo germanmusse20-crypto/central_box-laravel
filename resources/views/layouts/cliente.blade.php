@@ -5,6 +5,7 @@
     $hoyPromo = now()->toDateString();
     $promocionesNotif = \App\Models\Promocion::with(['producto.categoria'])
         ->where('estado', 'aprobada')
+        ->where('activa', true)
         ->whereDate('fecha_inicio', '<=', $hoyPromo)
         ->whereDate('fecha_fin', '>=', $hoyPromo)
         ->whereHas('producto', function ($consulta): void {
