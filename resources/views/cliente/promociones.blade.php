@@ -3,18 +3,27 @@
 @section('titulo', 'Promociones Vigentes')
 
 @section('contenido')
-    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
-                <i class="fa-solid fa-tag text-[#00C897]"></i> Ofertas Especiales
+@php
+    $esFemenino = strtolower((string) (Auth::user()->sexo ?? '')) === 'femenino';
+    $promoImg = $esFemenino ? 'cli-promo-bag.jpg' : 'cli-m-promo-bag.jpg';
+@endphp
+    <section class="cli-module-hero">
+        <div class="relative" style="z-index: 2;">
+            <div class="cli-hero-eyebrow">
+                <i class="fa-solid fa-tag"></i> Ofertas Especiales
             </div>
-            <h1 class="text-2xl font-black text-gray-900">Promociones Vigentes</h1>
-            <p class="text-xs text-gray-500 mt-0.5">Aprovecha descuentos activos aprobados en Central Box.</p>
+            <h1 class="cli-hero-title">
+                Promociones <span class="cli-hero-title-accent">Vigentes</span>
+            </h1>
+            <p class="cli-hero-sub">
+                Aprovecha descuentos activos aprobados en Central Box y ahorra en tus productos favoritos.
+            </p>
         </div>
-        <a href="{{ url('/#promociones') }}" class="inline-flex items-center gap-2 bg-[#00C897] hover:bg-[#009e77] text-white text-xs font-bold py-2.5 px-5 rounded-xl transition">
+
+        <a href="{{ url('/#promociones') }}" class="cli-btn-primary">
             <i class="fa-solid fa-bag-shopping"></i> Ir a Comprar
         </a>
-    </div>
+    </section>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @forelse($promociones as $promocion)
@@ -23,39 +32,49 @@
                 $precioConDescuento = $precioOriginal * (1 - ((float) $promocion->descuento / 100));
             @endphp
 
-            <article class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between space-y-4">
+            <article class="cli-card-hover flex flex-col justify-between space-y-4" style="padding: 24px;">
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="text-[10px] font-bold text-gray-400 uppercase">
+                        <span class="cli-badge-purple uppercase">
                             {{ $promocion->producto->categoria->nombre ?? 'General' }}
                         </span>
-                        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold">
-                            -{{ number_format($promocion->descuento, 0) }}% DCTO
+                        <span class="cli-badge-royal">
+                            <span style="color:#fde047;">-{{ number_format($promocion->descuento, 0) }}%</span> DCTO
                         </span>
                     </div>
 
-                    <h2 class="text-lg font-extrabold text-gray-900">{{ $promocion->nombre }}</h2>
-                    <p class="text-xs font-semibold text-[#00C897] mt-1">{{ $promocion->producto->nombre }}</p>
+                    <h2 class="text-lg font-extrabold" style="color: var(--cli-text-dark);">{{ $promocion->nombre }}</h2>
+                    <p class="text-xs font-bold mt-1" style="color: var(--cli-accent);">{{ $promocion->producto->nombre }}</p>
 
                     @if($promocion->descripcion)
-                        <p class="text-xs text-gray-500 mt-2 leading-relaxed">{{ $promocion->descripcion }}</p>
+                        <p class="text-xs mt-2 leading-relaxed" style="color: var(--cli-text-muted);">{{ $promocion->descripcion }}</p>
                     @endif
                 </div>
 
-                <div class="pt-4 border-t border-gray-100 flex items-center justify-between text-xs">
+                <div class="flex items-center justify-between text-xs" style="background: var(--cli-surface-soft); border: 1px solid var(--cli-border); border-radius: 14px; padding: 12px 15px;">
                     <div>
-                        <span class="block text-gray-400">Antes: <s>$ {{ number_format($precioOriginal, 0, ',', '.') }}</s></span>
-                        <span class="text-lg font-black text-[#00C897]">$ {{ number_format($precioConDescuento, 0, ',', '.') }}</span>
+                        <span class="block" style="color: var(--cli-text-muted);">Antes: <s>$ {{ number_format($precioOriginal, 0, ',', '.') }}</s></span>
+                        <span class="text-lg font-black" style="color:#059669;">$ {{ number_format($precioConDescuento, 0, ',', '.') }}</span>
                     </div>
-                    <span class="text-[11px] text-gray-400 text-right">
-                        Hasta:<br><strong class="text-gray-700">{{ $promocion->fecha_fin }}</strong>
+                    <span class="text-right" style="font-size: 11px; color: var(--cli-text-muted);">
+                        Válido hasta:<br><strong style="color: var(--cli-text-dark);">{{ $promocion->fecha_fin }}</strong>
                     </span>
                 </div>
             </article>
         @empty
-            <div class="col-span-full bg-white p-12 rounded-2xl border border-gray-100 text-center text-gray-400">
-                <i class="fa-solid fa-tag text-3xl mb-2 opacity-40"></i>
-                <p class="text-sm font-bold text-gray-700">No hay promociones vigentes por ahora</p>
+            <div class="col-span-full cli-promo-banner-strip">
+                <div class="flex items-center gap-4">
+                    <img src="{{ asset('images/' . $promoImg) }}"
+                         alt="Promociones Central Box"
+                         style="width: 72px; height: 72px; object-fit: cover; border-radius: 16px; box-shadow: 0 10px 20px -8px rgba(0, 0, 0, 0.4);">
+                    <div>
+                        <p class="text-base font-extrabold">No hay promociones vigentes por ahora</p>
+                        <p class="text-xs" style="color: var(--cli-promo-sub);">Explora todo nuestro catálogo disponible y vuelve pronto para nuevas ofertas.</p>
+                    </div>
+                </div>
+                <a href="{{ route('cliente.catalogo.index') }}" class="cli-btn-white">
+                    <i class="fa-solid fa-table-cells"></i> Ver catálogo
+                </a>
             </div>
         @endforelse
     </div>

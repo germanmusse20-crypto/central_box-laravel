@@ -27,19 +27,40 @@
             @csrf
             @method('PUT')
 
-            <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                    Nombre completo *
-                </label>
-                <input type="text"
-                       name="nombre"
-                       value="{{ old('nombre', $usuario->nombre) }}"
-                       required
-                       class="w-full rounded-xl border-gray-200 focus:border-[#00C897] focus:ring-[#00C897] text-sm">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                        Nombre completo *
+                    </label>
+                    <input type="text"
+                           name="nombre"
+                           value="{{ old('nombre', $usuario->nombre) }}"
+                           required
+                           class="w-full rounded-xl border-gray-200 focus:border-[#00C897] focus:ring-[#00C897] text-sm">
 
-                @error('nombre')
-                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                @enderror
+                    @error('nombre')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="sexo" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                        Sexo
+                    </label>
+                    @php($sexoActual = strtolower((string) old('sexo', $usuario->sexo ?? '')))
+                    <select id="sexo"
+                            name="sexo"
+                            class="w-full rounded-xl border-gray-200 focus:border-[#00C897] focus:ring-[#00C897] text-sm font-semibold">
+                        <option value="">Seleccione el tipo de sexo</option>
+                        <option value="masculino" {{ $sexoActual === 'masculino' ? 'selected' : '' }}>Masculino</option>
+                        <option value="femenino" {{ $sexoActual === 'femenino' ? 'selected' : '' }}>Femenino</option>
+                        <option value="otro" {{ $sexoActual === 'otro' ? 'selected' : '' }}>Prefiero no decirlo</option>
+                    </select>
+
+                    @error('sexo')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -81,13 +102,14 @@
                     <select name="rol"
                             required
                             class="w-full rounded-xl border-gray-200 focus:border-[#00C897] focus:ring-[#00C897] text-sm">
-                        <option value="cliente" {{ old('rol', $usuario->rol) === 'cliente' ? 'selected' : '' }}>
+                        @php($rolActual = strtolower((string) old('rol', $usuario->rol)))
+                        <option value="Cliente" {{ $rolActual === 'cliente' ? 'selected' : '' }}>
                             Cliente
                         </option>
-                        <option value="vendedor" {{ old('rol', $usuario->rol) === 'vendedor' ? 'selected' : '' }}>
+                        <option value="Vendedor" {{ $rolActual === 'vendedor' ? 'selected' : '' }}>
                             Vendedor
                         </option>
-                        <option value="admin" {{ old('rol', $usuario->rol) === 'Admin' ? 'selected' : '' }}>
+                        <option value="Admin" {{ $rolActual === 'admin' ? 'selected' : '' }}>
                             Administrador
                         </option>
                     </select>

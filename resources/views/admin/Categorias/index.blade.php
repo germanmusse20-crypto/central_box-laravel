@@ -5,6 +5,19 @@
 @section('contenido')
 <div class="space-y-6">
 
+    @if ($errors->any())
+        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700">
+            <p class="font-bold text-red-800 mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-circle-exclamation"></i> No se pudo actualizar la categoría:
+            </p>
+            <ul class="list-disc pl-5 space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <!-- CABECERA DEL MÓDULO -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
         <div>
@@ -37,42 +50,48 @@
                 <tbody class="divide-y divide-gray-100">
                     @forelse($categorias as $cat)
                         <tr class="hover:bg-gray-50/50 transition">
-                            <td class="py-4 px-6 font-bold text-gray-900">#{{ $cat->id }}</td>
-                            <td class="py-4 px-6">
-                                <div class="w-12 h-12 rounded-xl bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center text-gray-400">
+                            <td class="py-5 px-6 font-extrabold text-gray-900 align-middle" style="font-size: 15px;">#{{ $cat->id }}</td>
+                            <td class="py-5 px-6 align-middle">
+                                <div class="bg-gray-50 border border-gray-200 overflow-hidden flex items-center justify-center text-gray-400 shadow-sm"
+                                     style="width: 84px; height: 84px; border-radius: 16px;">
                                     @if($cat->imagen)
                                         <img src="{{ asset('storage/' . $cat->imagen) }}" alt="{{ $cat->nombre }}" class="w-full h-full object-cover">
                                     @else
-                                        <i class="fa-solid fa-tag text-lg text-emerald-500"></i>
+                                        <i class="fa-solid fa-tag text-2xl text-emerald-500"></i>
                                     @endif
                                 </div>
                             </td>
-                            <td class="py-4 px-6 font-bold text-gray-800">{{ $cat->nombre }}</td>
-                            <td class="py-4 px-6 text-gray-500 text-xs max-w-xs truncate">{{ $cat->descripcion ?? 'Sin descripción' }}</td>
-                            <td class="py-4 px-6 text-center">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-700">
+                            <td class="py-5 px-6 font-extrabold text-gray-900 align-middle" style="font-size: 16px;">{{ $cat->nombre }}</td>
+                            <td class="py-5 px-6 text-gray-600 align-middle">
+                                <p class="leading-relaxed" style="font-size: 13.5px; max-width: 420px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                    {{ $cat->descripcion ?? 'Sin descripción' }}
+                                </p>
+                            </td>
+                            <td class="py-5 px-6 text-center align-middle">
+                                <span class="inline-flex items-center rounded-full font-bold bg-gray-100 text-gray-700" style="padding: 6px 14px; font-size: 13px;">
                                     {{ $cat->productos_count ?? 0 }} ítems
                                 </span>
                             </td>
-                            <td class="py-4 px-6 text-center">
+                            <td class="py-5 px-6 text-center align-middle">
                                 @if($cat->estado === 'active')
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">Activo</span>
+                                    <span class="inline-flex items-center rounded-full font-bold bg-emerald-50 text-emerald-600 border border-emerald-200" style="padding: 6px 14px; font-size: 13px;">Activo</span>
                                 @else
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-500">Inactivo</span>
+                                    <span class="inline-flex items-center rounded-full font-bold bg-gray-100 text-gray-500" style="padding: 6px 14px; font-size: 13px;">Inactivo</span>
                                 @endif
                             </td>
-                            <td class="py-4 px-6 text-center">
+                            <td class="py-5 px-6 text-center align-middle">
                                 <div class="inline-flex items-center gap-2">
                                         <button type="button"
                                             onclick="abrirModalEditarCategoria({{ $cat->id }}, '{{ addslashes($cat->nombre) }}', '{{ addslashes($cat->descripcion ?? '') }}', '{{ $cat->estado }}', '{{ $cat->imagen ? asset('storage/' . $cat->imagen) : '' }}')"
-                                            class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer"
+                                            class="p-2.5 text-blue-600 hover:bg-blue-50 rounded-xl transition cursor-pointer"
+                                            style="font-size: 17px;"
                                             title="Editar">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </button>
                                     <form action="{{ route('admin.categorias.destroy', $cat->id) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar esta categoría?');" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition" title="Eliminar">
+                                        <button type="submit" class="p-2.5 text-red-500 hover:bg-red-50 rounded-xl transition cursor-pointer" style="font-size: 17px;" title="Eliminar">
                                             <i class="fa-solid fa-trash-can"></i>
                                         </button>
                                     </form>
@@ -218,7 +237,7 @@
 
                 {{-- Miniatura de imagen actual (se muestra dinámicamente si tiene) --}}
                 <div id="contenedorPreviewImagen" class="hidden p-3 bg-gray-50 rounded-xl border border-gray-100 flex items-center gap-3">
-                    <img id="imgPreviewActual" src="" alt="Imagen actual" class="w-12 h-12 rounded-lg object-cover border border-gray-200 shadow-xs">
+                    <img id="imgPreviewActual" src="" alt="Imagen actual" class="rounded-xl object-cover border border-gray-200 shadow-xs" style="width: 72px; height: 72px;">
                     <div>
                         <p class="text-xs font-bold text-gray-700">Imagen actual</p>
                         <p class="text-[11px] text-gray-400">Si subes un archivo nuevo arriba, este será reemplazado.</p>

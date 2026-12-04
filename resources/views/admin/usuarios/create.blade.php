@@ -32,12 +32,26 @@
         <form action="{{ route('admin.usuarios.store') }}" method="POST" autocomplete="off" class="space-y-6">
             @csrf
 
-            <!-- Nombre -->
-            <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Nombre Completo *</label>
-                <input type="text" name="nombre" value="{{ old('nombre') }}" placeholder="Ej: Juan Pérez" required
-                    class="w-full rounded-xl border-gray-200 focus:border-[#00C897] focus:ring-[#00C897] text-sm">
-                @error('nombre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+            <!-- Nombre y Sexo -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Nombre Completo *</label>
+                    <input type="text" name="nombre" value="{{ old('nombre') }}" placeholder="Ej: Juan Pérez" required
+                        class="w-full rounded-xl border-gray-200 focus:border-[#00C897] focus:ring-[#00C897] text-sm">
+                    @error('nombre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="sexo" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Sexo *</label>
+                    <select id="sexo" name="sexo" required
+                        class="w-full rounded-xl border-gray-200 focus:border-[#00C897] focus:ring-[#00C897] text-sm font-semibold">
+                        <option value="">Seleccione el tipo de sexo</option>
+                        <option value="masculino" {{ old('sexo') === 'masculino' ? 'selected' : '' }}>Masculino</option>
+                        <option value="femenino" {{ old('sexo') === 'femenino' ? 'selected' : '' }}>Femenino</option>
+                        <option value="otro" {{ old('sexo') === 'otro' ? 'selected' : '' }}>Prefiero no decirlo</option>
+                    </select>
+                    @error('sexo') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
             </div>
 
             <!-- Email y Teléfono -->

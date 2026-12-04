@@ -4,7 +4,7 @@
         position: fixed;
         inset: 0;
         z-index: 9996;
-        background: rgba(15, 23, 42, 0.65);
+        background: rgba(4, 18, 46, 0.72);
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
         padding: 20px;
@@ -19,8 +19,8 @@
         max-height: 90vh;
         background: #ffffff;
         border-radius: 28px;
-        border: 1px solid rgba(226, 232, 240, 0.9);
-        box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.45);
+        border: 1px solid #cce0fa;
+        box-shadow: 0 28px 65px -15px rgba(4, 21, 52, 0.58);
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -69,30 +69,31 @@
         border-radius: 9999px;
         font-size: 12px;
         font-weight: 700;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
-        color: #475569;
+        border: 1px solid #d5e4fa;
+        background: #f4f8ff;
+        color: #365278;
         cursor: pointer;
         transition: all 0.2s ease;
     }
     .hist-pill:hover {
-        background: #f1f5f9;
-        color: #0f172a;
+        background: #e6f0fe;
+        color: #09254f;
     }
     .hist-pill-active {
-        background: #00C897;
-        border-color: #00C897;
+        background: linear-gradient(135deg, #2196ff 0%, #0b61da 100%);
+        border-color: #0b61da;
         color: #ffffff;
+        box-shadow: 0 6px 14px -4px rgba(11, 97, 218, 0.42);
     }
     .hist-pill-active:hover {
-        background: #009e77;
-        border-color: #009e77;
+        background: linear-gradient(135deg, #33a1ff 0%, #0d6be8 100%);
+        border-color: #0d6be8;
         color: #ffffff;
     }
     .hist-badge-ok {
-        background: #ecfdf5;
-        color: #047857;
-        border: 1px solid #a7f3d0;
+        background: #e8f3ff;
+        color: #0b58ca;
+        border: 1px solid #bdd9fc;
     }
     .hist-badge-pendiente {
         background: #fffbeb;
@@ -114,73 +115,77 @@
     <div class="hist-modal-card" x-data="historialEmpleado()" onclick="event.stopPropagation()">
 
         {{-- CABECERA DEL MODAL --}}
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-5 border-b border-gray-100 bg-gradient-to-r from-emerald-50/70 via-white to-white">
-            <div>
-                <div class="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
-                    <i class="fa-solid fa-clock-rotate-left text-[#00C897]"></i> Transacciones Comerciales
+        <div class="emp-modal-head flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-5">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl emp-icon-box-blue flex items-center justify-center text-lg flex-shrink-0">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
                 </div>
-                <h2 id="modalHistorialTitulo" class="text-2xl font-black text-gray-900">Historial de Ventas</h2>
-                <p class="text-xs text-gray-500 mt-0.5">
-                    Busca tus ventas registradas, filtra por estado y consulta cada comprobante emitido.
-                </p>
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider mb-0.5" style="color: var(--emp-modal-sub, #63cbff);">
+                        Transacciones Comerciales
+                    </div>
+                    <h2 id="modalHistorialTitulo" class="text-2xl font-black text-white leading-tight">
+                        Historial de <span style="color: var(--emp-modal-highlight, #59c9ff);">Ventas</span>
+                    </h2>
+                    <p class="text-xs mt-0.5" style="color: rgba(226, 238, 255, 0.85);">
+                        Busca tus ventas registradas, filtra por estado y consulta cada comprobante emitido.
+                    </p>
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('empleado.ventas.index') }}"
-                   class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold py-2.5 px-4 rounded-xl transition">
+                <a href="{{ route('empleado.ventas.index') }}" class="emp-btn-glass">
                     <i class="fa-solid fa-up-right-from-square text-xs"></i> Vista completa
                 </a>
 
-                <button type="button" onclick="cerrarModalHistorial(); abrirModalPos();"
-                        class="inline-flex items-center gap-2 bg-[#00C897] hover:bg-[#009e77] text-white text-sm font-bold py-2.5 px-4 rounded-xl transition shadow-md shadow-emerald-500/20 cursor-pointer">
+                <button type="button" onclick="cerrarModalHistorial(); abrirModalPos();" class="emp-btn-primary">
                     <i class="fa-solid fa-cart-plus"></i> Nueva venta
                 </button>
 
-                <button type="button" onclick="cerrarModalHistorial()" title="Cerrar"
-                        class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-red-50 text-gray-500 hover:text-red-600 flex items-center justify-center transition cursor-pointer">
+                <button type="button" onclick="cerrarModalHistorial()" title="Cerrar" class="emp-modal-close">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
         </div>
 
         {{-- CUERPO CON SCROLL INTERNO --}}
-        <div class="p-6 overflow-y-auto bg-gray-50/40 space-y-6">
+        <div class="p-6 overflow-y-auto space-y-6" style="background: var(--emp-modal-body, #f2f7ff);">
 
             {{-- 1. MINI KPIS DEL HISTORIAL --}}
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+                <div class="bg-white p-5 rounded-2xl border shadow-xs flex items-center justify-between" style="border-color: var(--emp-surface-border, #cce0fa);">
                     <div>
-                        <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Ventas registradas</span>
+                        <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider">Ventas registradas</span>
                         <p class="text-2xl font-black text-gray-900 mt-1">{{ $ventasHistorial->count() }}</p>
                     </div>
-                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-[#00C897] flex items-center justify-center text-lg">
+                    <div class="w-11 h-11 rounded-xl emp-icon-box-blue flex items-center justify-center text-lg">
                         <i class="fa-solid fa-receipt"></i>
                     </div>
                 </div>
 
-                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+                <div class="bg-white p-5 rounded-2xl border shadow-xs flex items-center justify-between" style="border-color: #bce8ce; background: linear-gradient(135deg, #f6fdf9 0%, #eaf9f0 100%);">
                     <div>
-                        <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Total facturado</span>
-                        <p class="text-2xl font-black text-[#00C897] mt-1">$ {{ number_format($ventasHistorial->sum('total'), 0, ',', '.') }}</p>
+                        <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider">Total facturado</span>
+                        <p class="text-2xl font-black mt-1" style="color: var(--emp-accent-strong, #0b61da);">$ {{ number_format($ventasHistorial->sum('total'), 0, ',', '.') }}</p>
                     </div>
-                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-[#00C897] flex items-center justify-center text-lg">
+                    <div class="w-11 h-11 rounded-xl flex items-center justify-center text-lg" style="background: #d7f3e3; color: #0b5d37;">
                         <i class="fa-solid fa-sack-dollar"></i>
                     </div>
                 </div>
 
-                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+                <div class="bg-white p-5 rounded-2xl border shadow-xs flex items-center justify-between" style="border-color: #f5dab0; background: linear-gradient(135deg, #fffcf6 0%, #fef5e5 100%);">
                     <div>
-                        <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider">IVA recaudado</span>
+                        <span class="block text-xs font-bold text-gray-500 uppercase tracking-wider">IVA recaudado</span>
                         <p class="text-2xl font-black text-gray-900 mt-1">$ {{ number_format($ventasHistorial->sum('iva_monto'), 0, ',', '.') }}</p>
                     </div>
-                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                    <div class="w-11 h-11 rounded-xl flex items-center justify-center text-lg" style="background: #fcebd0; color: #964700;">
                         <i class="fa-solid fa-file-invoice-dollar"></i>
                     </div>
                 </div>
             </div>
 
             {{-- 2. BUSCADOR Y FILTRO POR ESTADO --}}
-            <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+            <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-4" style="border-color: var(--emp-surface-border, #d5e4fa);">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex-1 flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5">
                         <i class="fa-solid fa-magnifying-glass text-gray-400 text-sm"></i>
@@ -222,10 +227,10 @@
                     <p class="text-xs text-gray-500 mt-1">Tus ventas aparecerán aquí apenas proceses tu primera factura.</p>
                 </div>
             @else
-                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div class="bg-white rounded-2xl border shadow-sm overflow-hidden" style="border-color: var(--emp-surface-border, #d5e4fa);">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm text-gray-600">
-                            <thead class="bg-gray-50/70 text-gray-700 text-xs font-bold uppercase tracking-wider border-b border-gray-100">
+                            <thead class="emp-table-head text-xs font-bold uppercase tracking-wider">
                                 <tr>
                                     <th class="py-4 px-5">Factura</th>
                                     <th class="py-4 px-5">Fecha & Hora</th>
@@ -259,7 +264,7 @@
                                         <td class="py-3.5 px-5 text-center text-xs font-bold text-gray-700">{{ $vta->detalles_count ?? 0 }}</td>
                                         <td class="py-3.5 px-5 text-xs text-gray-500">$ {{ number_format($vta->subtotal, 0, ',', '.') }}</td>
                                         <td class="py-3.5 px-5 text-xs text-gray-500">$ {{ number_format($vta->iva_monto, 0, ',', '.') }}</td>
-                                        <td class="py-3.5 px-5 font-black text-[#00C897] text-xs">$ {{ number_format($vta->total, 0, ',', '.') }}</td>
+                                        <td class="emp-hist-total py-3.5 px-5 font-black text-xs" style="color: var(--emp-accent-strong, #0b61da);">$ {{ number_format($vta->total, 0, ',', '.') }}</td>
                                         <td class="py-3.5 px-5 text-center">
                                             <span class="px-2.5 py-1 text-[11px] font-bold rounded-full capitalize {{ $badgeEstado }}">
                                                 {{ $vta->estado }}
@@ -267,7 +272,7 @@
                                         </td>
                                         <td class="py-3.5 px-5 text-center">
                                             <a href="{{ route('empleado.ventas.show', $vta->id_venta) }}"
-                                               class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-emerald-50 hover:text-emerald-700 text-gray-700 rounded-lg text-xs font-bold transition">
+                                               class="emp-btn-soft emp-btn-soft-sm">
                                                 <i class="fa-solid fa-file-invoice"></i> Ver Recibo
                                             </a>
                                         </td>
@@ -281,7 +286,7 @@
                         <i class="fa-solid fa-magnifying-glass text-2xl mb-2 opacity-40"></i>
                         <p class="text-sm font-bold text-gray-800">Sin ventas que coincidan con el filtro</p>
                         <button type="button" @click="busqueda = ''; estadoFiltro = 'todos'"
-                                class="mt-3 inline-flex items-center gap-2 bg-emerald-50 hover:bg-[#00C897] text-emerald-700 hover:text-white text-xs font-bold py-2 px-4 rounded-xl transition cursor-pointer">
+                                class="emp-btn-soft mt-3">
                             Limpiar filtros
                         </button>
                     </div>

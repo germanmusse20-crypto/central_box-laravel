@@ -3,67 +3,82 @@
 @section('titulo', 'Comprobante #' . $venta->id_venta)
 
 @section('contenido')
-    <div class="max-w-3xl mx-auto space-y-6">
-        <div class="flex items-center justify-between">
-            <a href="{{ route('cliente.compras.index') }}" class="text-xs font-bold text-gray-600 hover:text-gray-900 flex items-center gap-1">
+    <div style="max-width: 820px; margin: 0 auto;" class="space-y-6">
+        <div class="cli-no-print flex flex-wrap items-center justify-between gap-4">
+            <a href="{{ route('cliente.compras.index') }}" class="cli-btn-outline">
                 <i class="fa-solid fa-arrow-left"></i> Volver a Mis compras
             </a>
-            <button type="button" onclick="window.print()" class="bg-gray-900 hover:bg-black text-white text-xs font-bold py-2.5 px-5 rounded-xl transition flex items-center gap-2 shadow-sm cursor-pointer">
+            <button type="button" onclick="window.print()" class="cli-btn-primary">
                 <i class="fa-solid fa-print"></i> Imprimir Comprobante
             </button>
         </div>
 
-        <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm text-gray-800">
-            <div class="flex justify-between items-start pb-6 border-b border-gray-200">
-                <div>
-                    <h1 class="text-2xl font-black text-gray-900">Central <span class="text-[#00C897]">Box</span></h1>
-                    <p class="text-xs text-gray-500 mt-1">Comprobante de compra del cliente</p>
+        <div class="cli-card overflow-hidden">
+            <div class="cli-module-hero" style="border-radius: 0; border-left: 0; border-right: 0; border-top: 0; box-shadow: none;">
+                <div class="flex items-center gap-4 relative" style="z-index: 2;">
+                    <span class="cli-icon-box cli-icon-box--purple" style="width: 52px; height: 52px; border-radius: 16px; font-size: 20px;">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </span>
+                    <div>
+                        <h1 class="cli-hero-title" style="font-size: 22px;">
+                            Central <span class="cli-hero-title-accent">Box</span>
+                        </h1>
+                        <p class="cli-hero-sub" style="margin-top: 2px;">Comprobante de compra del cliente</p>
+                    </div>
                 </div>
-                <div class="text-right">
-                    <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 uppercase mb-1">
+
+                <div class="text-right relative" style="z-index: 2;">
+                    @php
+                        $esPagado = in_array(strtolower((string) $venta->estado), ['pagado', 'completada']);
+                    @endphp
+                    <span class="{{ $esPagado ? 'cli-badge-mint' : 'cli-badge-amber' }} uppercase mb-2">
                         {{ $venta->estado }}
                     </span>
-                    <h3 class="text-xl font-black text-gray-900">FACTURA #{{ $venta->id_venta }}</h3>
-                    <p class="text-xs text-gray-400">Fecha: {{ $venta->fecha }}</p>
+                    <h2 class="text-xl font-black" style="color: var(--cli-text-dark);">FACTURA #{{ $venta->id_venta }}</h2>
+                    <p class="text-xs font-semibold" style="color: var(--cli-text-muted);">Fecha: {{ $venta->fecha }}</p>
                 </div>
             </div>
 
-            <table class="w-full text-left text-xs my-6">
-                <thead class="border-b border-gray-200 text-gray-400 uppercase tracking-wider">
-                    <tr>
-                        <th class="py-3">Producto</th>
-                        <th class="py-3 text-center">Cant.</th>
-                        <th class="py-3 text-right">Precio Unit.</th>
-                        <th class="py-3 text-right">IVA</th>
-                        <th class="py-3 text-right">Total</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @foreach($venta->detalles as $det)
-                        <tr>
-                            <td class="py-3.5 font-bold text-gray-800">{{ $det->producto->nombre ?? 'Producto' }}</td>
-                            <td class="py-3.5 text-center font-bold">{{ $det->cantidad }}</td>
-                            <td class="py-3.5 text-right">$ {{ number_format($det->precio_unitario, 0, ',', '.') }}</td>
-                            <td class="py-3.5 text-right">{{ $det->iva }}%</td>
-                            <td class="py-3.5 text-right font-black text-gray-900">$ {{ number_format($det->total_linea, 0, ',', '.') }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+            <div style="padding: 26px 28px;">
+                <div class="overflow-x-auto rounded-2xl" style="border: 1px solid var(--cli-border);">
+                    <table class="cli-table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-center">Cant.</th>
+                                <th class="text-right">Precio Unit.</th>
+                                <th class="text-right">IVA</th>
+                                <th class="text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($venta->detalles as $det)
+                                <tr>
+                                    <td class="font-bold" style="color: var(--cli-text-dark);">{{ $det->producto->nombre ?? 'Producto' }}</td>
+                                    <td class="text-center font-bold">{{ $det->cantidad }}</td>
+                                    <td class="text-right">$ {{ number_format($det->precio_unitario, 0, ',', '.') }}</td>
+                                    <td class="text-right">{{ $det->iva }}%</td>
+                                    <td class="text-right font-extrabold" style="color: var(--cli-accent-strong);">$ {{ number_format($det->total_linea, 0, ',', '.') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
 
-            <div class="pt-4 border-t border-gray-200 flex justify-end">
-                <div class="w-64 space-y-2 text-xs">
-                    <div class="flex justify-between text-gray-600">
-                        <span>Subtotal:</span>
-                        <strong class="text-gray-900">$ {{ number_format($venta->subtotal, 0, ',', '.') }}</strong>
-                    </div>
-                    <div class="flex justify-between text-gray-600">
-                        <span>IVA:</span>
-                        <strong class="text-gray-900">$ {{ number_format($venta->iva_monto, 0, ',', '.') }}</strong>
-                    </div>
-                    <div class="flex justify-between text-base font-black text-gray-900 pt-2 border-t border-gray-200">
-                        <span>TOTAL PAGADO:</span>
-                        <span class="text-[#00C897]">$ {{ number_format($venta->total, 0, ',', '.') }}</span>
+                <div class="pt-6 flex justify-end">
+                    <div class="space-y-2 text-xs" style="width: 280px; background: var(--cli-surface-soft); border: 1px solid var(--cli-hero-border); border-radius: 16px; padding: 16px 20px;">
+                        <div class="flex justify-between" style="color: var(--cli-text-muted);">
+                            <span>Subtotal:</span>
+                            <strong style="color: var(--cli-text-dark);">$ {{ number_format($venta->subtotal, 0, ',', '.') }}</strong>
+                        </div>
+                        <div class="flex justify-between" style="color: var(--cli-text-muted);">
+                            <span>IVA:</span>
+                            <strong style="color: var(--cli-text-dark);">$ {{ number_format($venta->iva_monto, 0, ',', '.') }}</strong>
+                        </div>
+                        <div class="flex justify-between items-center text-base font-black pt-2" style="border-top: 1px solid var(--cli-hero-border); color: var(--cli-text-dark);">
+                            <span>TOTAL PAGADO:</span>
+                            <span style="color:#059669;">$ {{ number_format($venta->total, 0, ',', '.') }}</span>
+                        </div>
                     </div>
                 </div>
             </div>

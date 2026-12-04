@@ -4,7 +4,7 @@
         position: fixed;
         inset: 0;
         z-index: 9997;
-        background: rgba(15, 23, 42, 0.65);
+        background: rgba(4, 18, 46, 0.72);
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
         padding: 20px;
@@ -19,8 +19,8 @@
         max-height: 90vh;
         background: #ffffff;
         border-radius: 28px;
-        border: 1px solid rgba(226, 232, 240, 0.9);
-        box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.45);
+        border: 1px solid #cce0fa;
+        box-shadow: 0 28px 65px -15px rgba(4, 21, 52, 0.58);
         display: flex;
         flex-direction: column;
         overflow: hidden;
@@ -69,24 +69,25 @@
         border-radius: 9999px;
         font-size: 12px;
         font-weight: 700;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
-        color: #475569;
+        border: 1px solid #d5e4fa;
+        background: #f4f8ff;
+        color: #365278;
         cursor: pointer;
         transition: all 0.2s ease;
     }
     .stock-pill:hover {
-        background: #f1f5f9;
-        color: #0f172a;
+        background: #e6f0fe;
+        color: #09254f;
     }
     .stock-pill-active {
-        background: #00C897;
-        border-color: #00C897;
+        background: linear-gradient(135deg, #2196ff 0%, #0b61da 100%);
+        border-color: #0b61da;
         color: #ffffff;
+        box-shadow: 0 6px 14px -4px rgba(11, 97, 218, 0.42);
     }
     .stock-pill-active:hover {
-        background: #009e77;
-        border-color: #009e77;
+        background: linear-gradient(135deg, #33a1ff 0%, #0d6be8 100%);
+        border-color: #0d6be8;
         color: #ffffff;
     }
     .stock-tab {
@@ -99,16 +100,17 @@
         border: 1px solid transparent;
     }
     .stock-tab-active {
-        background: #0f172a;
+        background: linear-gradient(135deg, #061838 0%, #0b4da3 100%);
         color: #ffffff;
+        box-shadow: 0 6px 14px -4px rgba(7, 38, 89, 0.36);
     }
     .stock-tab-idle {
-        background: #f1f5f9;
-        color: #475569;
+        background: #eef4fd;
+        color: #365278;
     }
     .stock-tab-idle:hover {
-        background: #e2e8f0;
-        color: #0f172a;
+        background: #dfecfc;
+        color: #09254f;
     }
     .stock-badge-agotado {
         background: #fef2f2;
@@ -121,9 +123,9 @@
         border: 1px solid #fde68a;
     }
     .stock-badge-optimo {
-        background: #ecfdf5;
-        color: #047857;
-        border: 1px solid #a7f3d0;
+        background: #e8f3ff;
+        color: #0b58ca;
+        border: 1px solid #bdd9fc;
     }
 </style>
 
@@ -135,32 +137,37 @@
     <div class="stock-modal-card" x-data="stockEmpleado()" onclick="event.stopPropagation()">
 
         {{-- CABECERA DEL MODAL --}}
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-5 border-b border-gray-100 bg-gradient-to-r from-emerald-50/70 via-white to-white">
-            <div>
-                <div class="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">
-                    <i class="fa-solid fa-boxes-stacked text-[#00C897]"></i> Control de Existencias
+        <div class="emp-modal-head flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-5">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl emp-icon-box-blue flex items-center justify-center text-lg flex-shrink-0">
+                    <i class="fa-solid fa-boxes-stacked"></i>
                 </div>
-                <h2 id="modalStockTitulo" class="text-2xl font-black text-gray-900">Controlar Stock e Inventario</h2>
-                <p class="text-xs text-gray-500 mt-0.5">
-                    Detecta faltantes, productos en nivel mínimo de reposición y movimientos recientes del Kardex.
-                </p>
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider mb-0.5" style="color: var(--emp-modal-sub, #63cbff);">
+                        Control de Existencias
+                    </div>
+                    <h2 id="modalStockTitulo" class="text-2xl font-black text-white leading-tight">
+                        Controlar Stock <span style="color: var(--emp-modal-highlight, #59c9ff);">e Inventario</span>
+                    </h2>
+                    <p class="text-xs mt-0.5" style="color: rgba(226, 238, 255, 0.85);">
+                        Detecta faltantes, productos en nivel mínimo de reposición y movimientos recientes del Kardex.
+                    </p>
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('empleado.stock.index') }}"
-                   class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold py-2.5 px-4 rounded-xl transition">
+                <a href="{{ route('empleado.stock.index') }}" class="emp-btn-glass">
                     <i class="fa-solid fa-up-right-from-square text-xs"></i> Vista completa
                 </a>
 
-                <button type="button" onclick="cerrarModalStock()" title="Cerrar"
-                        class="w-10 h-10 rounded-xl bg-gray-100 hover:bg-red-50 text-gray-500 hover:text-red-600 flex items-center justify-center transition cursor-pointer">
+                <button type="button" onclick="cerrarModalStock()" title="Cerrar" class="emp-modal-close">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
         </div>
 
         {{-- CUERPO CON SCROLL INTERNO --}}
-        <div class="p-6 overflow-y-auto bg-gray-50/40 space-y-6">
+        <div class="p-6 overflow-y-auto space-y-6" style="background: var(--emp-modal-body, #f2f7ff);">
 
             {{-- 1. MINI KPIS INTERACTIVOS (DETECTAR FALTANTES Y REPOSICIÓN) --}}
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -177,11 +184,11 @@
                 </button>
 
                 <button type="button" @click="vista = 'existencias'; estadoFiltro = 'critico'"
-                        class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition flex items-center justify-between text-left cursor-pointer">
+                        class="bg-white p-5 rounded-2xl border shadow-xs hover:shadow-md transition flex items-center justify-between text-left cursor-pointer" style="border-color: #f5dab0; background: linear-gradient(135deg, #fffcf6 0%, #fef5e5 100%);">
                     <div>
                         <span class="block text-xs font-bold text-amber-600 uppercase tracking-wider">Por Reponer (Crítico)</span>
                         <p class="text-2xl font-black text-gray-900 mt-1">{{ $conteoCriticos }}</p>
-                        <span class="text-[11px] text-gray-400">En o bajo el mínimo</span>
+                        <span class="text-[11px] text-gray-500">En o bajo el mínimo</span>
                     </div>
                     <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
                         <i class="fa-solid fa-bell"></i>
@@ -189,20 +196,20 @@
                 </button>
 
                 <button type="button" @click="vista = 'existencias'; estadoFiltro = 'optimo'"
-                        class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition flex items-center justify-between text-left cursor-pointer">
+                        class="emp-kpi-card emp-kpi-blue bg-white p-5 rounded-2xl border shadow-xs hover:shadow-md transition flex items-center justify-between text-left cursor-pointer" style="border-color: var(--emp-surface-border, #cce0fa);">
                     <div>
-                        <span class="block text-xs font-bold text-emerald-600 uppercase tracking-wider">Stock Óptimo</span>
+                        <span class="block text-xs font-bold uppercase tracking-wider" style="color: var(--emp-accent-strong, #0b58ca);">Stock Óptimo</span>
                         <p class="text-2xl font-black text-gray-900 mt-1">{{ $conteoOptimos }}</p>
-                        <span class="text-[11px] text-gray-400">Sobre el stock mínimo</span>
+                        <span class="text-[11px] text-gray-500">Sobre el stock mínimo</span>
                     </div>
-                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-[#00C897] flex items-center justify-center text-lg">
+                    <div class="w-11 h-11 rounded-xl emp-icon-box-blue flex items-center justify-center text-lg">
                         <i class="fa-solid fa-circle-check"></i>
                     </div>
                 </button>
             </div>
 
             {{-- 2. PESTAÑAS Y FILTROS --}}
-            <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+            <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-4" style="border-color: var(--emp-surface-border, #d5e4fa);">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" @click="vista = 'existencias'"
@@ -280,11 +287,11 @@
                                 $etiquetaEstado = $esAgotado ? 'Agotado (0 uds)' : ($esCritico ? 'Reponer: ' . $prod->stock . ' uds' : 'Óptimo: ' . $prod->stock . ' uds');
                                 $referenciaMax = max((int) $prod->stock_minimo * 2, 10);
                                 $porcentajeBarra = min(100, (int) round(($prod->stock / $referenciaMax) * 100));
-                                $colorBarra = $esAgotado ? '#dc2626' : ($esCritico ? '#d97706' : '#00C897');
+                                $colorBarra = $esAgotado ? '#dc2626' : ($esCritico ? '#d97706' : 'var(--emp-accent-strong, #0b61da)');
                             @endphp
 
                             <article x-show="coincide({{ $prod->id }})"
-                                     class="bg-white p-5 rounded-2xl border {{ $esAgotado ? 'border-red-200' : 'border-gray-100' }} shadow-sm flex flex-col justify-between space-y-4">
+                                     class="bg-white p-5 rounded-2xl border {{ $esAgotado ? 'border-red-200' : '' }} shadow-sm flex flex-col justify-between space-y-4" style="{{ $esAgotado ? '' : 'border-color: var(--emp-surface-border, #d5e4fa);' }}">
                                 <div>
                                     <div class="flex items-start justify-between gap-2 mb-3">
                                         <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
@@ -326,7 +333,7 @@
                                                 <i class="fa-solid fa-circle-exclamation mr-1"></i> Solicitar reposición a Admin
                                             </span>
                                         @else
-                                            <span class="font-semibold text-emerald-700">
+                                            <span class="font-semibold" style="color: var(--emp-accent-strong, #0b58ca);">
                                                 <i class="fa-solid fa-check mr-1"></i> Nivel adecuado
                                             </span>
                                         @endif
@@ -338,12 +345,12 @@
                     </div>
 
                     <div x-show="totalVisibles() === 0"
-                         class="bg-white p-10 rounded-2xl border border-gray-100 shadow-sm text-center text-gray-400">
+                         class="bg-white p-10 rounded-2xl border shadow-sm text-center text-gray-400" style="border-color: var(--emp-surface-border, #d5e4fa);">
                         <i class="fa-solid fa-magnifying-glass text-3xl mb-2 opacity-40"></i>
                         <h3 class="text-sm font-bold text-gray-800">Sin productos en este filtro</h3>
                         <p class="text-xs text-gray-500 mt-1">Prueba cambiando el texto de búsqueda o seleccionando Todos.</p>
                         <button type="button" @click="busqueda = ''; estadoFiltro = 'todos'"
-                                class="mt-4 inline-flex items-center gap-2 bg-emerald-50 hover:bg-[#00C897] text-emerald-700 hover:text-white text-xs font-bold py-2 px-4 rounded-xl transition cursor-pointer">
+                                class="emp-btn-soft mt-4">
                             Ver todos los productos
                         </button>
                     </div>
@@ -351,7 +358,7 @@
             </div>
 
             {{-- 4. VISTA AUDITORÍA KARDEX --}}
-            <div x-show="vista === 'kardex'" class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div x-show="vista === 'kardex'" class="bg-white rounded-2xl border shadow-sm overflow-hidden" style="border-color: var(--emp-surface-border, #d5e4fa);">
                 <div class="p-5 border-b border-gray-100">
                     <h3 class="font-bold text-gray-900 text-base">Auditoría de Movimientos Recientes</h3>
                     <p class="text-xs text-gray-500">Últimas entradas, salidas por venta y ajustes registrados en el sistema.</p>
@@ -359,7 +366,7 @@
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-gray-600">
-                        <thead class="bg-gray-50/70 text-gray-700 text-xs font-bold uppercase tracking-wider border-b border-gray-100">
+                        <thead class="emp-table-head text-xs font-bold uppercase tracking-wider">
                             <tr>
                                 <th class="py-3.5 px-5">Fecha & Hora</th>
                                 <th class="py-3.5 px-5">Producto</th>

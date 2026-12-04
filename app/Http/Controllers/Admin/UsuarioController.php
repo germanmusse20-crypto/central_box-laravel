@@ -25,16 +25,22 @@ class UsuarioController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge([
+            'rol' => $this->normalizarRol($request->input('rol')),
+        ]);
+
         $request->validate([
             'nombre'   => 'required|string|max:255',
+            'sexo'     => 'required|in:masculino,femenino,otro',
             'email'    => 'required|string|email|max:255|unique:usuarios,email',
             'telefono' => 'nullable|string|max:20',
-            'rol'      => 'required|in:admin,vendedor,cliente',
+            'rol'      => 'required|in:Admin,Vendedor,Cliente',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
         User::create([
             'nombre'   => $request->nombre,
+            'sexo'     => $request->sexo,
             'email'    => $request->email,
             'telefono' => $request->telefono,
             'rol'      => $request->rol,
@@ -51,22 +57,53 @@ class UsuarioController extends Controller
 
     public function update(Request $request, User $usuario)
     {
-        $request->validate([
-            'nombre'   => 'required|string|max:255',
-            'email'    => 'required|string|email|max:255|unique:usuarios,email,' . $usuario->id,
-            'telefono' => 'nullable|string|max:20',
-            'rol'      => 'required|in:admin,vendedor,cliente',
-            'estado'   => 'required|in:active,inactive',
+        $request->merge([
+            'rol' => $this->normalizarRol($request->input('rol')),
         ]);
 
-        $usuario->update($request->only('nombre', 'email', 'telefono', 'rol', 'estado'));
+        $reglas = [
+            'nombre'   => 'required|string|max:255',
+            'sexo'     => 'nullable|in:masculino,femenino,otro',
+            'email'    => 'required|string|email|max:255|unique:usuarios,email,' . $usuario->id,
+            'telefono' => 'nullable|string|max:20',
+            'rol'      => 'required|in:Admin,Vendedor,Cliente',
+            'estado'   => 'required|in:active,inactive',
+        ];
 
         if ($request->filled('password')) {
-            $request->validate(['password' => 'min:8|confirmed']);
-            $usuario->update(['password' => Hash::make($request->password)]);
+            $reglas['password'] = 'string|min:8|confirmed';
         }
 
+        $request->validate($reglas);
+
+        $datos = $request->only('nombre', 'email', 'telefono', 'rol', 'estado');
+
+        if ($request->filled('sexo')) {
+            $datos['sexo'] = $request->input('sexo');
+        }
+
+        if ($request->filled('password')) {
+            $datos['password'] = Hash::make($request->password);
+        }
+
+        $usuario->update($datos);
+
         return redirect()->route('admin.usuarios.index')->with('success', 'Usuario actualizado con éxito.');
+    }
+
+    /**
+     * Normaliza el rol al formato TitleCase esperado por el esquema y los middlewares.
+     */
+    private function normalizarRol(?string $rol): string
+    {
+        $limpio = strtolower(trim((string) $rol));
+
+        return match ($limpio) {
+            'admin'    => 'Admin',
+            'vendedor' => 'Vendedor',
+            'cliente'  => 'Cliente',
+            default    => (string) $rol,
+        };
     }
 
     public function destroy(User $usuario)

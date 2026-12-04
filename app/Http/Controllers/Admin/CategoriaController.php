@@ -26,7 +26,13 @@ class CategoriaController extends Controller
             'nombre'      => 'required|string|max:255|unique:categorias,nombre',
             'descripcion' => 'nullable|string',
             'estado'      => 'required|in:active,inactive',
-            'imagen'      => 'nullable|image|max:2048',
+            'imagen'      => 'nullable|mimes:jpeg,png,jpg,gif,webp,svg|max:5120',
+        ], [
+            'nombre.required' => 'El nombre de la categoría es obligatorio.',
+            'nombre.unique'   => 'Ya existe una categoría registrada con ese nombre.',
+            'estado.in'       => 'El estado seleccionado no es válido.',
+            'imagen.mimes'    => 'La imagen debe ser PNG, JPG, JPEG, WEBP, GIF o SVG.',
+            'imagen.max'      => 'La imagen no puede superar los 5 MB.',
         ]);
 
         if ($request->hasFile('imagen')) {
@@ -49,7 +55,13 @@ class CategoriaController extends Controller
             'nombre'      => 'required|string|max:255|unique:categorias,nombre,' . $categoria->id,
             'descripcion' => 'nullable|string',
             'estado'      => 'required|in:active,inactive',
-            'imagen'      => 'nullable|image|max:2048',
+            'imagen'      => 'nullable|mimes:jpeg,png,jpg,gif,webp,svg|max:5120',
+        ], [
+            'nombre.required' => 'El nombre de la categoría es obligatorio.',
+            'nombre.unique'   => 'Ya existe otra categoría con ese nombre.',
+            'estado.in'       => 'El estado seleccionado no es válido.',
+            'imagen.mimes'    => 'La imagen debe ser PNG, JPG, JPEG, WEBP, GIF o SVG.',
+            'imagen.max'      => 'La imagen no puede superar los 5 MB.',
         ]);
 
         if ($request->hasFile('imagen')) {

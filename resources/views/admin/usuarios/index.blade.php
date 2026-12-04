@@ -6,6 +6,17 @@
 @section('contenido')
 <div class="space-y-6">
 
+    @if ($errors->any())
+        <div class="p-4 bg-red-50 border-l-4 border-red-500 text-red-800 rounded-xl shadow-sm">
+            <p class="text-sm font-bold mb-1">Revisa los siguientes campos antes de guardar:</p>
+            <ul class="list-disc list-inside text-xs space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     {{-- ============================================
          CAJA 1: CABECERA (título + botón)
          ============================================ --}}
@@ -123,9 +134,16 @@
 
                             {{-- Columna Editar --}}
                             <td class="py-4 px-6 text-center">
-                            <button
-                                onclick="abrirModalEditar({{ $usr->id }}, '{{ $usr->nombre }}', '{{ $usr->email }}', '{{ $usr->telefono ?? '' }}', '{{ $usr->rol }}', '{{ $usr->estado }}')"
-                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-yellow-100 hover:bg-yellow-200 text-yellow-600 transition" title="Editar">
+                            <button type="button"
+                                onclick="abrirModalEditar(this)"
+                                data-id="{{ $usr->id }}"
+                                data-nombre="{{ $usr->nombre }}"
+                                data-sexo="{{ $usr->sexo ?? '' }}"
+                                data-email="{{ $usr->email }}"
+                                data-telefono="{{ $usr->telefono ?? '' }}"
+                                data-rol="{{ $usr->rol }}"
+                                data-estado="{{ $usr->estado ?? 'active' }}"
+                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-yellow-100 hover:bg-yellow-200 text-yellow-600 transition cursor-pointer" title="Editar">
                                 <i class="fa-solid fa-pen-to-square text-sm"></i>
                             </button>
                         </td>
@@ -267,6 +285,20 @@
                         class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#00C897] focus:ring-4 focus:ring-emerald-100">
                 </div>
 
+                {{-- Sexo --}}
+                <div>
+                    <label for="editSexo" class="mb-2 block text-sm font-semibold text-slate-700">
+                        Sexo
+                    </label>
+                    <select id="editSexo" name="sexo"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#00C897] focus:ring-4 focus:ring-emerald-100">
+                        <option value="">Seleccione el tipo de sexo</option>
+                        <option value="masculino">Masculino</option>
+                        <option value="femenino">Femenino</option>
+                        <option value="otro">Prefiero no decirlo</option>
+                    </select>
+                </div>
+
                 {{-- Correo --}}
                 <div>
                     <label for="editEmail" class="mb-2 block text-sm font-semibold text-slate-700">
@@ -299,7 +331,7 @@
                 </div>
 
                 {{-- Estado --}}
-                <div class="sm:col-span-2">
+                <div>
                     <label for="editEstado" class="mb-2 block text-sm font-semibold text-slate-700">
                         Estado de la cuenta
                     </label>
@@ -308,9 +340,6 @@
                         <option value="active">Activo</option>
                         <option value="inactive">Inactivo</option>
                     </select>
-                    <p class="mt-2 text-xs text-slate-500">
-                        Selecciona si la cuenta puede permanecer activa o debe quedar inactiva.
-                    </p>
                 </div>
             </div>
 
@@ -345,33 +374,47 @@
             fila.style.display = texto.includes(filtro) ? '' : 'none';
         });
     });
-    function abrirModalEditar(id, nombre, email, telefono, rol, estado) {
-    // 1. Construimos la URL de envío con el ID del usuario
-    document.getElementById('formEditar').action = '/Admin/usuarios/' + id;
+    const rutaUpdateUsuarioBase = {!! json_encode(route('admin.usuarios.update', '__ID__', false), JSON_UNESCAPED_SLASHES) !!};
 
-    // 2. Llenamos cada campo del formulario con los datos del usuario
-    document.getElementById('editNombre').value   = nombre;
-    document.getElementById('editEmail').value    = email;
-    document.getElementById('editTelefono').value = telefono;
-    document.getElementById('editRol').value      = rol;
-    document.getElementById('editEstado').value   = estado;
+    function abrirModalEditar(boton) {
+        const id       = boton.dataset.id;
+        const nombre   = boton.dataset.nombre || '';
+        const sexo     = (boton.dataset.sexo || '').toLowerCase();
+        const email    = boton.dataset.email || '';
+        const telefono = boton.dataset.telefono || '';
+        const rolRaw   = (boton.dataset.rol || 'Cliente').trim();
+        const estado   = boton.dataset.estado || 'active';
 
-    // 3. Mostramos el modal
-    const modal = document.getElementById('modalEditar');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-}
+        // 1. Construimos la ruta oficial de actualización (/admin/usuarios/{id})
+        document.getElementById('formEditar').action = rutaUpdateUsuarioBase.replace('__ID__', id);
 
-function cerrarModalEditar() {
-    // Ocultamos el modal
-    const modal = document.getElementById('modalEditar');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-    // Reiniciar la animación para que funcione en cada apertura
-    modal.classList.remove('animar-entrada');
-    void modal.offsetWidth;
-    modal.classList.add('animar-entrada');
-}
+        // 2. Normalizamos rol TitleCase para que coincida con las opciones del select
+        const rolLower = rolRaw.toLowerCase();
+        const rolNormalizado = rolLower === 'admin'
+            ? 'Admin'
+            : (rolLower === 'vendedor' ? 'Vendedor' : 'Cliente');
+
+        // 3. Llenamos cada campo del formulario con los datos del usuario
+        document.getElementById('editNombre').value   = nombre;
+        document.getElementById('editSexo').value     = sexo;
+        document.getElementById('editEmail').value    = email;
+        document.getElementById('editTelefono').value = telefono;
+        document.getElementById('editRol').value      = rolNormalizado;
+        document.getElementById('editEstado').value   = estado;
+
+        // 4. Mostramos el modal con su animación de entrada
+        const modal = document.getElementById('modalEditar');
+        modal.classList.remove('hidden', 'animar-entrada');
+        modal.classList.add('flex');
+        void modal.offsetWidth;
+        modal.classList.add('animar-entrada');
+    }
+
+    function cerrarModalEditar() {
+        const modal = document.getElementById('modalEditar');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex', 'animar-entrada');
+    }
 
 // Cerrar el modal si el usuario hace clic fuera del cuadro blanco
 document.getElementById('modalEditar').addEventListener('click', function(e) {

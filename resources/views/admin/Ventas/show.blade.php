@@ -3,29 +3,52 @@
 @section('titulo', 'Factura #' . $venta->id_venta . ' - Central Box')
 
 @section('contenido')
+@php
+    $esEmpleado = auth()->user()->rol === 'Vendedor';
+@endphp
+
+@if($esEmpleado)
+<style>
+    .emp-theme-masculino .emp-invoice-card {
+        border-color: #d5e4fa !important;
+        box-shadow: 0 18px 40px -12px rgba(11, 45, 95, 0.16) !important;
+    }
+    .emp-theme-masculino .emp-invoice-accent {
+        color: #0b61da !important;
+    }
+    .emp-theme-masculino .emp-invoice-badge {
+        background: #e8f3ff !important;
+        color: #0b58ca !important;
+        border: 1px solid #bdd9fc;
+    }
+</style>
+@endif
+
 <div class="max-w-3xl mx-auto space-y-6">
 
     <!-- BOTONES DE ACCIÓN -->
     <div class="flex items-center justify-between no-print">
-        <a href="{{ route(auth()->user()->rol === 'Vendedor' ? 'empleado.ventas.index' : 'admin.ventas.index') }}" class="text-xs font-bold text-gray-600 hover:text-gray-900 flex items-center gap-1">
+        <a href="{{ route($esEmpleado ? 'empleado.ventas.index' : 'admin.ventas.index') }}"
+           class="{{ $esEmpleado ? 'emp-btn-soft' : 'text-xs font-bold text-gray-600 hover:text-gray-900 flex items-center gap-1' }}">
             <i class="fa-solid fa-arrow-left"></i> Volver al historial
         </a>
-        <button onclick="window.print()" class="bg-gray-900 hover:bg-black text-white text-xs font-bold py-2.5 px-5 rounded-xl transition flex items-center gap-2 shadow-sm">
+        <button type="button" onclick="window.print()"
+                class="{{ $esEmpleado ? 'emp-btn-primary' : 'bg-gray-900 hover:bg-black text-white text-xs font-bold py-2.5 px-5 rounded-xl transition flex items-center gap-2 shadow-sm cursor-pointer' }}">
             <i class="fa-solid fa-print"></i> Imprimir Factura
-        </a>
+        </button>
     </div>
 
     <!-- DOCUMENTO FACTURA / COMPROBANTE -->
-    <div class="bg-white p-10 rounded-2xl border border-gray-100 shadow-lg text-gray-800 printable-area">
+    <div class="emp-invoice-card bg-white p-10 rounded-2xl border border-gray-100 shadow-lg text-gray-800 printable-area">
         <!-- Encabezado de la Factura -->
         <div class="flex justify-between items-start pb-8 border-b border-gray-200">
             <div>
-                <h1 class="text-2xl font-black text-gray-900 leading-tight">Central <span class="text-[#00C897]">Box</span></h1>
+                <h1 class="text-2xl font-black text-gray-900 leading-tight">Central <span class="emp-invoice-accent text-[#00C897]">Box</span></h1>
                 <p class="text-xs text-gray-500 mt-1">Tu tienda virtual de confianza</p>
                 <p class="text-xs text-gray-500">NIT: 900.123.456-7 • Colombia</p>
             </div>
             <div class="text-right">
-                <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 uppercase mb-1">
+                <span class="emp-invoice-badge inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 uppercase mb-1">
                     {{ $venta->estado }}
                 </span>
                 <h3 class="text-xl font-black text-gray-900">FACTURA #{{ $venta->id_venta }}</h3>
@@ -85,7 +108,7 @@
                 </div>
                 <div class="flex justify-between text-base font-black text-gray-900 pt-2 border-t border-gray-200">
                     <span>TOTAL FACTURADO:</span>
-                    <span class="text-[#00C897]">$ {{ number_format($venta->total, 0, ',', '.') }}</span>
+                    <span class="emp-invoice-accent text-[#00C897]">$ {{ number_format($venta->total, 0, ',', '.') }}</span>
                 </div>
             </div>
         </div>

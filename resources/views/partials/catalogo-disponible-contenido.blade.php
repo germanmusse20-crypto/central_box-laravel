@@ -68,6 +68,59 @@
         color: #ffffff;
         box-shadow: 0 2px 6px rgba(0, 200, 151, 0.3);
     }
+
+    /* Variantes masculinas aplicadas automáticamente dentro del panel empleado */
+    .emp-theme-masculino .emp-cat-kpi {
+        border-color: #cde0fa !important;
+        box-shadow: 0 8px 20px -7px rgba(15, 45, 95, 0.10) !important;
+    }
+    .emp-theme-masculino .emp-cat-kpi-primary {
+        background: linear-gradient(135deg, #f8fbff 0%, #edf5ff 65%, #e2efff 100%) !important;
+        border-color: #cce0fa !important;
+    }
+    .emp-theme-masculino .emp-cat-kpi-stock {
+        background: linear-gradient(135deg, #f6fdf9 0%, #eaf9f0 65%, #dcf5e6 100%) !important;
+        border-color: #bce8ce !important;
+    }
+    .emp-theme-masculino .emp-cat-kpi-cats {
+        background: linear-gradient(135deg, #fffcf6 0%, #fef5e5 65%, #fcecd2 100%) !important;
+        border-color: #f5dab0 !important;
+    }
+    .emp-theme-masculino .emp-cat-kpi-icon-blue {
+        background: #dfeeff !important;
+        border: 1px solid #c5dffc;
+        color: #0e3a80 !important;
+    }
+    .emp-theme-masculino .emp-cat-kpi-value-blue {
+        color: #0b61da !important;
+    }
+    .emp-theme-masculino .emp-cat-surface {
+        border-color: #d5e4fa !important;
+        box-shadow: 0 10px 26px -9px rgba(15, 45, 95, 0.10) !important;
+    }
+    .emp-theme-masculino .emp-cat-card {
+        border-color: #d5e4fa !important;
+        box-shadow: 0 10px 24px -10px rgba(15, 45, 95, 0.11) !important;
+    }
+    .emp-theme-masculino .emp-cat-card:hover {
+        border-color: #7cc0ff !important;
+        box-shadow: 0 16px 30px -10px rgba(12, 84, 198, 0.22) !important;
+    }
+    .emp-theme-masculino .emp-cat-tag {
+        background: #e8f1fe !important;
+        color: #0b58ca !important;
+    }
+    .emp-theme-masculino .emp-cat-price {
+        color: #0b61da !important;
+    }
+    .emp-theme-masculino .emp-cat-reset {
+        background: #e8f1fe !important;
+        color: #0b58ca !important;
+    }
+    .emp-theme-masculino .emp-cat-reset:hover {
+        background: #0b61da !important;
+        color: #ffffff !important;
+    }
 </style>
 @endonce
 
@@ -75,27 +128,27 @@
 
     {{-- MINI KPIS DEL CATÁLOGO DISPONIBLE --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+        <div class="emp-cat-kpi emp-cat-kpi-primary bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
             <div>
                 <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Productos disponibles</span>
                 <p class="text-2xl font-black text-gray-900 mt-1">{{ $productos->count() }}</p>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-[#00C897] flex items-center justify-center text-lg">
+            <div class="emp-cat-kpi-icon-blue w-11 h-11 rounded-xl bg-emerald-50 text-[#00C897] flex items-center justify-center text-lg">
                 <i class="fa-solid fa-boxes-stacked"></i>
             </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+        <div class="emp-cat-kpi emp-cat-kpi-stock bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
             <div>
                 <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Unidades totales en stock</span>
-                <p class="text-2xl font-black text-[#00C897] mt-1">{{ $productos->sum('stock') }}</p>
+                <p class="emp-cat-kpi-value-blue text-2xl font-black text-[#00C897] mt-1">{{ $productos->sum('stock') }}</p>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-[#00C897] flex items-center justify-center text-lg">
+            <div class="emp-cat-kpi-icon-blue w-11 h-11 rounded-xl bg-emerald-50 text-[#00C897] flex items-center justify-center text-lg">
                 <i class="fa-solid fa-cubes"></i>
             </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+        <div class="emp-cat-kpi emp-cat-kpi-cats bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
             <div>
                 <span class="block text-xs font-bold text-gray-400 uppercase tracking-wider">Categorías activas</span>
                 <p class="text-2xl font-black text-gray-900 mt-1">{{ $categorias->count() }}</p>
@@ -107,7 +160,7 @@
     </div>
 
     {{-- BUSCADOR Y FILTRO POR CATEGORÍA --}}
-    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+    <div class="emp-cat-surface bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex-1 flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5">
                 <i class="fa-solid fa-magnifying-glass text-gray-400 text-sm"></i>
@@ -143,7 +196,7 @@
 
     {{-- CUADRÍCULA DE PRODUCTOS DISPONIBLES --}}
     @if($productos->isEmpty())
-        <div class="bg-white p-12 rounded-2xl border border-gray-100 shadow-sm text-center text-gray-400">
+        <div class="emp-cat-surface bg-white p-12 rounded-2xl border border-gray-100 shadow-sm text-center text-gray-400">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-gray-50 text-gray-300 flex items-center justify-center text-2xl mb-3">
                 <i class="fa-solid fa-box-open"></i>
             </div>
@@ -172,7 +225,7 @@
                 @endphp
 
                 <article x-show="coincide({{ $prod->id }})"
-                         class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:border-emerald-200 hover:shadow-md transition overflow-hidden flex flex-col justify-between group">
+                         class="emp-cat-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:border-emerald-200 hover:shadow-md transition overflow-hidden flex flex-col justify-between group">
                     <div>
                         <div class="catalogo-img-wrap">
                             @if($imagenUrl)
@@ -194,7 +247,7 @@
                         </div>
 
                         <div class="p-5 space-y-2">
-                            <span class="inline-block text-[10px] font-bold text-[#00C897] uppercase tracking-wider bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                            <span class="emp-cat-tag inline-block text-[10px] font-bold text-[#00C897] uppercase tracking-wider bg-emerald-50 px-2.5 py-0.5 rounded-full">
                                 {{ $prod->categoria->nombre ?? 'General' }}
                             </span>
 
@@ -207,21 +260,14 @@
                                     {{ $prod->descripcion }}
                                 </p>
                             @else
-                                <p class="text-xs text-gray-400 italic">Sin descripción adicional.</p>
                             @endif
                         </div>
                     </div>
 
-                    <div class="px-5 py-4 bg-gray-50/70 border-t border-gray-100 flex items-center justify-between gap-3">
-                        <div>
-                            <span class="block text-[10px] font-bold text-gray-400 uppercase">Base (sin IVA)</span>
-                            <span class="text-xs font-bold text-gray-700">$ {{ number_format($precioBase, 0, ',', '.') }}</span>
-                            <span class="text-[10px] text-gray-400 ml-1">({{ number_format($prod->iva, 0) }}% IVA)</span>
-                        </div>
-
-                        <div class="text-right">
-                            <span class="block text-[10px] font-bold text-gray-400 uppercase">Precio final</span>
-                            <span class="text-lg font-black text-[#00C897]">$ {{ number_format($precioConIva, 0, ',', '.') }}</span>
+                    <div class="px-5 py-4 bg-gray-50/70 border-t border-gray-100 flex items-center justify-start">
+                        <div class="text-left">
+                            <span class="block text-[10px] font-bold text-gray-400 uppercase">Precio</span>
+                            <span class="emp-cat-price text-lg font-black text-[#00C897]">$ {{ number_format($precioConIva, 0, ',', '.') }}</span>
                         </div>
                     </div>
                 </article>
@@ -229,12 +275,12 @@
         </div>
 
         <div x-show="totalVisibles() === 0"
-             class="bg-white p-10 rounded-2xl border border-gray-100 shadow-sm text-center text-gray-400">
+             class="emp-cat-surface bg-white p-10 rounded-2xl border border-gray-100 shadow-sm text-center text-gray-400">
             <i class="fa-solid fa-magnifying-glass text-3xl mb-2 opacity-40"></i>
             <h3 class="text-sm font-bold text-gray-800">No hay coincidencias con tu búsqueda</h3>
             <p class="text-xs text-gray-500 mt-1">Intenta con otro nombre o selecciona todas las categorías.</p>
             <button type="button" @click="busqueda = ''; categoriaId = 'todas'"
-                    class="mt-4 inline-flex items-center gap-2 bg-emerald-50 hover:bg-[#00C897] text-emerald-700 hover:text-white text-xs font-bold py-2 px-4 rounded-xl transition cursor-pointer">
+                    class="emp-cat-reset mt-4 inline-flex items-center gap-2 bg-emerald-50 hover:bg-[#00C897] text-emerald-700 hover:text-white text-xs font-bold py-2 px-4 rounded-xl transition cursor-pointer">
                 Limpiar filtros
             </button>
         </div>
