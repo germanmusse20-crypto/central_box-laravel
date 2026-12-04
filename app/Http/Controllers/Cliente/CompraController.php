@@ -181,7 +181,7 @@ class CompraController extends Controller
      */
     public function show(int $id): View
     {
-        $venta = Venta::with(['cliente', 'vendedor', 'empleadoAviso', 'detalles.producto'])
+        $venta = Venta::with(['cliente', 'vendedor', 'empleadoAviso', 'empleadoCancelacion', 'detalles.producto'])
             ->where('id_cliente', Auth::id())
             ->where('id_venta', $id)
             ->firstOrFail();
@@ -199,6 +199,20 @@ class CompraController extends Controller
             ->firstOrFail();
 
         $venta->update(['aviso_leido_cliente' => true]);
+
+        return back();
+    }
+
+    /**
+     * Marca como visto el aviso de cancelación del pedido.
+     */
+    public function marcarCancelacionLeida(int $id): RedirectResponse
+    {
+        $venta = Venta::where('id_cliente', Auth::id())
+            ->where('id_venta', $id)
+            ->firstOrFail();
+
+        $venta->update(['cancelacion_leida_cliente' => true]);
 
         return back();
     }

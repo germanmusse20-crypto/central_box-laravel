@@ -65,6 +65,7 @@
                 <tbody>
                     @forelse($compras as $vta)
                         @php
+                            $esCancelado = $vta->estado === 'cancelado' || $vta->cancelado_en !== null;
                             $esPagado = in_array(strtolower((string) $vta->estado), ['pagado', 'completada']);
                         @endphp
                         <tr>
@@ -72,14 +73,31 @@
                             <td style="color: var(--cli-text-muted);">{{ $vta->fecha }}</td>
                             <td class="capitalize font-semibold">{{ $vta->tipo_venta ?? 'online' }}</td>
                             <td class="text-center font-bold" style="color: var(--cli-thead-text);">{{ $vta->detalles_count ?? 0 }}</td>
-                            <td class="font-extrabold" style="color:#059669;">$ {{ number_format($vta->total, 0, ',', '.') }}</td>
+                            <td class="font-extrabold" style="color:{{ $esCancelado ? '#dc2626' : '#059669' }};">$ {{ number_format($vta->total, 0, ',', '.') }}</td>
                             <td class="text-center">
-                                <span class="{{ $esPagado ? 'cli-badge-mint' : 'cli-badge-amber' }} uppercase">
-                                    {{ $vta->estado }}
-                                </span>
+                                @if($esCancelado)
+                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase"
+                                          style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">
+                                        cancelado
+                                    </span>
+                                @else
+                                    <span class="{{ $esPagado ? 'cli-badge-mint' : 'cli-badge-amber' }} uppercase">
+                                        {{ $vta->estado }}
+                                    </span>
+                                @endif
                             </td>
                             <td class="text-center">
-                                @if($vta->entregado_en)
+                                @if($esCancelado)
+                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase"
+                                          style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">
+                                        <i class="fa-solid fa-ban"></i> Cancelado
+                                    </span>
+                                    @if($vta->motivo_cancelacion)
+                                        <p class="text-[11px] mt-1 max-w-xs mx-auto" style="color: #991b1b;">
+                                            {{ $vta->motivo_cancelacion }}
+                                        </p>
+                                    @endif
+                                @elseif($vta->entregado_en)
                                     <span class="cli-badge-mint uppercase">
                                         <i class="fa-solid fa-check-double"></i> Entregado
                                     </span>

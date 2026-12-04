@@ -30,11 +30,16 @@ class Venta extends Model
         'aviso_enviado_por',
         'aviso_leido_cliente',
         'entregado_en',
+        'cancelado_en',
+        'cancelado_por',
+        'motivo_cancelacion',
+        'cancelacion_leida_cliente',
     ];
 
     protected $casts = [
-        'listo_recoger'       => 'boolean',
-        'aviso_leido_cliente' => 'boolean',
+        'listo_recoger'             => 'boolean',
+        'aviso_leido_cliente'       => 'boolean',
+        'cancelacion_leida_cliente' => 'boolean',
     ];
 
     public function cliente()
@@ -50,6 +55,11 @@ class Venta extends Model
     public function empleadoAviso()
     {
         return $this->belongsTo(User::class, 'aviso_enviado_por');
+    }
+
+    public function empleadoCancelacion()
+    {
+        return $this->belongsTo(User::class, 'cancelado_por');
     }
 
     public function detalles()

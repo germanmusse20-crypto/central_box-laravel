@@ -52,6 +52,8 @@ Route::middleware(['auth', 'verified', 'cliente'])
             ->name('compras.store');
         Route::post('/mis-compras/{id}/aviso-leido', [ClienteCompraController::class, 'marcarAvisoLeido'])
             ->name('compras.aviso-leido');
+        Route::post('/mis-compras/{id}/cancelacion-leida', [ClienteCompraController::class, 'marcarCancelacionLeida'])
+            ->name('compras.cancelacion-leida');
         Route::get('/mis-compras/{id}', [ClienteCompraController::class, 'show'])
             ->name('compras.show');
 
@@ -127,6 +129,8 @@ Route::middleware(['auth', 'verified', 'vendedor'])
             ->name('compras-clientes.avisar');
         Route::post('/compras-clientes/{id}/entregado', [EmpleadoCompraClienteController::class, 'marcarEntregado'])
             ->name('compras-clientes.entregado');
+        Route::post('/compras-clientes/{id}/cancelar', [EmpleadoCompraClienteController::class, 'cancelarPedido'])
+            ->name('compras-clientes.cancelar');
 
         Route::get('/catalogo', [EmpleadoCatalogoController::class, 'index'])
             ->name('catalogo.index');

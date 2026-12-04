@@ -17,12 +17,20 @@
         ->get();
     $avisosRecogidaCliente = \App\Models\Venta::with(['detalles.producto', 'empleadoAviso'])
         ->where('id_cliente', Auth::id())
+        ->where('estado', '!=', 'cancelado')
         ->where('listo_recoger', true)
         ->whereNull('entregado_en')
         ->where('aviso_leido_cliente', false)
         ->orderByDesc('aviso_recogida_en')
         ->get();
+    $avisosCancelacionCliente = \App\Models\Venta::with(['empleadoCancelacion'])
+        ->where('id_cliente', Auth::id())
+        ->where('estado', 'cancelado')
+        ->where('cancelacion_leida_cliente', false)
+        ->orderByDesc('cancelado_en')
+        ->get();
     $pedidosListosCount = \App\Models\Venta::where('id_cliente', Auth::id())
+        ->where('estado', '!=', 'cancelado')
         ->where('listo_recoger', true)
         ->whereNull('entregado_en')
         ->count();
@@ -977,6 +985,63 @@
                                     <button type="submit"
                                             class="cli-btn-primary"
                                             style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 8px 18px -6px rgba(5, 150, 105, 0.45);">
+                                        <i class="fa-solid fa-check"></i> Entendido
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            @if($avisosCancelacionCliente->isNotEmpty())
+                <div class="cli-no-print space-y-3">
+                    @foreach($avisosCancelacionCliente as $avisoCancel)
+                        <div class="rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4"
+                             style="background: linear-gradient(135deg, #fff1f2 0%, #fef2f2 100%); border: 1.5px solid #fecaca;">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <div class="cli-icon-box"
+                                     style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #ffffff; box-shadow: 0 8px 18px -6px rgba(220, 38, 38, 0.42);">
+                                    <i class="fa-solid fa-ban"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase"
+                                              style="background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;">
+                                            <i class="fa-solid fa-triangle-exclamation"></i> Pedido cancelado
+                                        </span>
+                                        <span class="text-xs font-bold" style="color: #991b1b;">
+                                            Pedido #{{ $avisoCancel->id_venta }}
+                                        </span>
+                                    </div>
+                                    <p class="text-sm font-extrabold mt-1" style="color: #7f1d1d;">
+                                        Tu compra #{{ $avisoCancel->id_venta }} fue cancelada
+                                    </p>
+                                    @if($avisoCancel->motivo_cancelacion)
+                                        <p class="text-xs mt-1" style="color: #991b1b;">
+                                            <strong>Motivo:</strong> {{ $avisoCancel->motivo_cancelacion }}
+                                        </p>
+                                    @endif
+                                    <p class="text-[11px] mt-0.5" style="color: #b91c1c;">
+                                        Informado por <strong>{{ $avisoCancel->empleadoCancelacion->nombre ?? 'un empleado de Central Box' }}</strong>
+                                        @if($avisoCancel->cancelado_en)
+                                            · {{ $avisoCancel->cancelado_en }}
+                                        @endif
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                                <a href="{{ route('cliente.compras.show', $avisoCancel->id_venta) }}"
+                                   class="cli-btn-outline">
+                                    <i class="fa-solid fa-file-invoice"></i> Ver pedido
+                                </a>
+
+                                <form method="POST" action="{{ route('cliente.compras.cancelacion-leida', $avisoCancel->id_venta) }}" class="m-0">
+                                    @csrf
+                                    <button type="submit"
+                                            class="cli-btn-primary"
+                                            style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); box-shadow: 0 8px 18px -6px rgba(220, 38, 38, 0.45);">
                                         <i class="fa-solid fa-check"></i> Entendido
                                     </button>
                                 </form>

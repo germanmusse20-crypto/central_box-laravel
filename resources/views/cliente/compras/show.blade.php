@@ -13,7 +13,28 @@
             </button>
         </div>
 
-        @if($venta->listo_recoger && !$venta->entregado_en)
+        @if($venta->estado === 'cancelado' || $venta->cancelado_en)
+            <div class="cli-no-print rounded-2xl p-4 flex items-center gap-3"
+                 style="background: linear-gradient(135deg, #fff1f2 0%, #fef2f2 100%); border: 1.5px solid #fecaca; color: #7f1d1d;">
+                <span class="cli-icon-box" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #ffffff;">
+                    <i class="fa-solid fa-ban"></i>
+                </span>
+                <div>
+                    <p class="text-sm font-extrabold">Este pedido fue cancelado</p>
+                    @if($venta->motivo_cancelacion)
+                        <p class="text-xs mt-0.5" style="color: #991b1b;">
+                            <strong>Motivo:</strong> {{ $venta->motivo_cancelacion }}
+                        </p>
+                    @endif
+                    <p class="text-[11px] mt-0.5" style="color: #b91c1c;">
+                        Informado por {{ $venta->empleadoCancelacion->nombre ?? 'un empleado de Central Box' }}
+                        @if($venta->cancelado_en)
+                            ({{ $venta->cancelado_en }})
+                        @endif
+                    </p>
+                </div>
+            </div>
+        @elseif($venta->listo_recoger && !$venta->entregado_en)
             <div class="cli-no-print rounded-2xl p-4 flex items-center gap-3"
                  style="background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%); border: 1.5px solid #6ee7b7; color: #064e3b;">
                 <span class="cli-icon-box cli-icon-box--mint">
