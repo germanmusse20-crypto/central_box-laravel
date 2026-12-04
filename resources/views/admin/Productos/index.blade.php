@@ -53,6 +53,25 @@
                                     <div>
                                         <p class="font-bold text-gray-900 leading-tight">{{ $prod->nombre }}</p>
                                         <span class="text-[11px] text-gray-400">Mínimo: {{ $prod->stock_minimo }} uds</span>
+                                        @if($prod->genero || $prod->talla || $prod->colores)
+                                            <div class="flex flex-wrap gap-1 mt-1">
+                                                @if($prod->genero)
+                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 capitalize">
+                                                        {{ $prod->genero }}
+                                                    </span>
+                                                @endif
+                                                @if($prod->talla)
+                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
+                                                        Tallas: {{ $prod->talla }}
+                                                    </span>
+                                                @endif
+                                                @if($prod->colores)
+                                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700">
+                                                        Colores: {{ $prod->colores }}
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </td>

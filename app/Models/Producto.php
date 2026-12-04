@@ -12,8 +12,9 @@ class Producto extends Model
     protected $table = 'productos';
 
     protected $fillable = [
-        'nombre', 'descripcion', 'precio', 'iva', 'stock', 
-        'stock_minimo', 'imagen', 'categoria_id', 'vendedor_id', 'activo'
+        'nombre', 'descripcion', 'precio', 'iva', 'stock',
+        'stock_minimo', 'imagen', 'categoria_id', 'genero',
+        'talla', 'colores', 'vendedor_id', 'activo',
     ];
 
     // Relación: Un producto pertenece a una categoría

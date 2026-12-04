@@ -323,7 +323,30 @@
                                 <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed">
                                     {{ $prod->descripcion }}
                                 </p>
-                            @else
+                            @endif
+
+                            @if($prod->genero || $prod->talla || $prod->colores)
+                                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                    @if($prod->genero)
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full capitalize"
+                                              style="background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;">
+                                            <i class="fa-solid {{ $prod->genero === 'mujer' ? 'fa-venus' : ($prod->genero === 'hombre' ? 'fa-mars' : 'fa-venus-mars') }}"></i>
+                                            {{ $prod->genero }}
+                                        </span>
+                                    @endif
+                                    @if($prod->talla)
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full"
+                                              style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;">
+                                            Tallas: {{ $prod->talla }}
+                                        </span>
+                                    @endif
+                                    @if($prod->colores)
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full"
+                                              style="background: #f8fafc; color: #475569; border: 1px solid #e2e8f0;">
+                                            Colores: {{ $prod->colores }}
+                                        </span>
+                                    @endif
+                                </div>
                             @endif
                         </div>
                     </div>
