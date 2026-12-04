@@ -68,7 +68,9 @@ class CompraController extends Controller
                 $cantidadesPorProducto[$productoId] = ($cantidadesPorProducto[$productoId] ?? 0) + (int) $item['cantidad'];
             }
 
+            $hoy = now()->toDateString();
             $subtotalGeneral = 0.0;
+            $descuentoGeneral = 0.0;
             $ivaGeneral = 0.0;
             $itemsCalculados = [];
 
@@ -85,19 +87,32 @@ class CompraController extends Controller
                     throw new \RuntimeException("Stock insuficiente para {$producto->nombre}. Disponible: {$producto->stock}.");
                 }
 
+                $promoActiva = $producto->promociones()
+                    ->where('estado', 'aprobada')
+                    ->whereDate('fecha_inicio', '<=', $hoy)
+                    ->whereDate('fecha_fin', '>=', $hoy)
+                    ->orderByDesc('descuento')
+                    ->first();
+
                 $precioBase = (float) $producto->precio;
                 $ivaPorcentaje = (float) $producto->iva;
-                $subtotalLinea = $precioBase * $cantidad;
+                $descuentoPorcentaje = $promoActiva ? (float) $promoActiva->descuento : 0.0;
+
+                $brutoLinea = $precioBase * $cantidad;
+                $descuentoLinea = $brutoLinea * ($descuentoPorcentaje / 100);
+                $subtotalLinea = $brutoLinea - $descuentoLinea;
                 $ivaMontoLinea = $subtotalLinea * ($ivaPorcentaje / 100);
                 $totalLinea = $subtotalLinea + $ivaMontoLinea;
 
                 $subtotalGeneral += $subtotalLinea;
+                $descuentoGeneral += $descuentoLinea;
                 $ivaGeneral += $ivaMontoLinea;
 
                 $itemsCalculados[] = [
                     'producto'       => $producto,
                     'cantidad'       => $cantidad,
                     'precio'         => $precioBase,
+                    'descuento'      => $descuentoLinea,
                     'iva_porcentaje' => $ivaPorcentaje,
                     'subtotal'       => $subtotalLinea,
                     'iva_monto'      => $ivaMontoLinea,
@@ -122,7 +137,7 @@ class CompraController extends Controller
                 'id_pago'    => $pago->id_pago,
                 'fecha'      => now(),
                 'subtotal'   => $subtotalGeneral,
-                'descuento'  => 0,
+                'descuento'  => $descuentoGeneral,
                 'iva'        => $ivaPrincipal,
                 'iva_monto'  => $ivaGeneral,
                 'total'      => $totalGeneral,
@@ -136,7 +151,7 @@ class CompraController extends Controller
                     'id_producto'     => $calc['producto']->id,
                     'cantidad'        => $calc['cantidad'],
                     'precio_unitario' => $calc['precio'],
-                    'descuento'       => 0,
+                    'descuento'       => $calc['descuento'],
                     'iva'             => $calc['iva_porcentaje'],
                     'subtotal'        => $calc['subtotal'],
                     'iva_monto'       => $calc['iva_monto'],

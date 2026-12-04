@@ -284,7 +284,10 @@
 
                     $promoVigente = $prod->promociones->first();
                     $precioBase = (float) $prod->precio;
-                    $precioConIva = $precioBase * (1 + ((float) $prod->iva / 100));
+                    $precioBaseEfectivo = $promoVigente
+                        ? $precioBase * (1 - ((float) $promoVigente->descuento / 100))
+                        : $precioBase;
+                    $precioConIva = $precioBaseEfectivo * (1 + ((float) $prod->iva / 100));
                     $esStockBajo = $prod->stock <= $prod->stock_minimo;
                 @endphp
 
