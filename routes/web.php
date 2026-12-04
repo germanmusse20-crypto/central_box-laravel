@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\PerfilController;
 use App\Http\Controllers\Empleado\DashboardController as EmpleadoDashboardController;
 use App\Http\Controllers\Empleado\PromocionController as EmpleadoPromocionController;
 use App\Http\Controllers\Empleado\CatalogoController as EmpleadoCatalogoController;
+use App\Http\Controllers\Empleado\CompraClienteController as EmpleadoCompraClienteController;
 use App\Http\Controllers\Cliente\DashboardController as ClienteDashboardController;
 use App\Http\Controllers\Cliente\CompraController as ClienteCompraController;
 use App\Http\Controllers\Cliente\CatalogoController as ClienteCatalogoController;
@@ -49,6 +50,8 @@ Route::middleware(['auth', 'verified', 'cliente'])
             ->name('compras.index');
         Route::post('/mis-compras', [ClienteCompraController::class, 'store'])
             ->name('compras.store');
+        Route::post('/mis-compras/{id}/aviso-leido', [ClienteCompraController::class, 'marcarAvisoLeido'])
+            ->name('compras.aviso-leido');
         Route::get('/mis-compras/{id}', [ClienteCompraController::class, 'show'])
             ->name('compras.show');
 
@@ -118,6 +121,13 @@ Route::middleware(['auth', 'verified', 'vendedor'])
         Route::get('/ventas/{id}', [VentaController::class, 'show'])
             ->name('ventas.show');
 
+        Route::get('/compras-clientes', [EmpleadoCompraClienteController::class, 'index'])
+            ->name('compras-clientes.index');
+        Route::post('/compras-clientes/{id}/avisar', [EmpleadoCompraClienteController::class, 'avisarListo'])
+            ->name('compras-clientes.avisar');
+        Route::post('/compras-clientes/{id}/entregado', [EmpleadoCompraClienteController::class, 'marcarEntregado'])
+            ->name('compras-clientes.entregado');
+
         Route::get('/catalogo', [EmpleadoCatalogoController::class, 'index'])
             ->name('catalogo.index');
 
@@ -144,15 +154,19 @@ Route::get('/', function () {
     // Usamos try-catch por si la tabla aún no existe o no tiene datos
     try {
         $productos = Producto::with('categoria')->where('activo', true)->take(8)->get();
-        $categorias = Categoria::withCount('productos')->take(4)->get();
+        $productosPorCategoria = Producto::with('categoria')->where('activo', true)->orderBy('nombre')->get();
+        $categorias = Categoria::withCount([
+            'productos' => fn ($consulta) => $consulta->where('activo', true),
+        ])->take(4)->get();
         $promociones = Promocion::with('producto.categoria')->where('estado', 'aprobada')->take(3)->get();
     } catch (\Exception $e) {
         // Si hay algún problema con la BD, enviamos colecciones vacías
         $productos = collect();
+        $productosPorCategoria = collect();
         $categorias = collect();
         $promociones = collect();
     }
-    return view('welcome', compact('productos', 'categorias', 'promociones'));
+    return view('welcome', compact('productos', 'productosPorCategoria', 'categorias', 'promociones'));
 });
 
 Route::middleware('auth')->group(function () {

@@ -58,6 +58,7 @@
                         <th class="text-center">Ítems</th>
                         <th>Total</th>
                         <th class="text-center">Estado</th>
+                        <th class="text-center">Entrega en tienda</th>
                         <th class="text-center">Recibo</th>
                     </tr>
                 </thead>
@@ -78,6 +79,21 @@
                                 </span>
                             </td>
                             <td class="text-center">
+                                @if($vta->entregado_en)
+                                    <span class="cli-badge-mint uppercase">
+                                        <i class="fa-solid fa-check-double"></i> Entregado
+                                    </span>
+                                @elseif($vta->listo_recoger)
+                                    <span class="cli-badge-purple uppercase">
+                                        <i class="fa-solid fa-store"></i> Listo para recoger
+                                    </span>
+                                @else
+                                    <span class="cli-badge-amber uppercase">
+                                        <i class="fa-solid fa-clock"></i> En preparación
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="text-center">
                                 <a href="{{ route('cliente.compras.show', $vta->id_venta) }}" class="cli-btn-outline">
                                     <i class="fa-solid fa-file-invoice"></i> Ver Recibo
                                 </a>
@@ -85,7 +101,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center" style="padding: 46px 24px;">
+                            <td colspan="8" class="text-center" style="padding: 46px 24px;">
                                 <img src="{{ asset('images/' . $emptyImg) }}"
                                      alt="Sin compras registradas"
                                      style="width: 108px; height: 76px; object-fit: contain; margin: 0 auto 12px; display: block;">

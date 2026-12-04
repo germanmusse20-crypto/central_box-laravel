@@ -141,7 +141,7 @@
                         <span class="badge-disponible" style="background:#fee2e2; color:#ef4444; border-color:rgba(239,68,68,0.2);">✕ AGOTADO</span>
                     @endif
                     <div class="contenedor-img" style="position: relative;">
-                        <img src="{{ $prod->imagen ? asset('images/' . $prod->imagen) : asset('images/cablehdmi.png') }}" alt="{{ $prod->nombre }}">
+                        <img src="{{ $prod->imagen_url }}" alt="{{ $prod->nombre }}">
                         <div class="logo-carrito-tarjeta"
      id="logo-prod-{{ $prod->id }}"
      style="position: absolute;
@@ -153,7 +153,7 @@
             transition: transform 0.2s ease, box-shadow 0.2s ease;
             pointer-events: auto;
             cursor: pointer;"
-     onclick="abrirModalProductoConDatos('{{ $prod->id }}', '{{ addslashes($prod->nombre) }}', {{ $prod->precio }}, '{{ $prod->imagen ? asset('images/' . $prod->imagen) : asset('images/cablehdmi.png') }}');"
+     onclick="abrirModalProductoConDatos('{{ $prod->id }}', '{{ addslashes($prod->nombre) }}', {{ $prod->precio }}, '{{ $prod->imagen_url }}');"
      title="Ver/editar en carrito">
 
     {{-- Logo de Central Box --}}
@@ -205,7 +205,7 @@
 
 <button type="button"
         class="btn-agregar-carrito"
-        onclick="agregarAlCarrito('{{ $prod->id }}', '{{ $prod->nombre }}', {{ $prod->precio }}, '{{ $prod->imagen ? asset('images/' . $prod->imagen) : asset('images/cablehdmi.png') }}'); mostrarLogo('{{ $prod->id }}');"
+        onclick="agregarAlCarrito('{{ $prod->id }}', '{{ addslashes($prod->nombre) }}', {{ $prod->precio }}, '{{ $prod->imagen_url }}'); mostrarLogo('{{ $prod->id }}');"
         title="Añadir al carrito">
     🛒
 </button>
@@ -319,9 +319,19 @@
          
             @forelse ($categorias as $cat)
                 {{-- Tarjeta cuando hay categorías en la Base de Datos --}}
-                <div class="tarjeta-categoria" style="cursor: pointer;" onclick="abrirModalCategoria('{{ $cat->nombre }}')">
+                <div class="tarjeta-categoria"
+                     style="cursor: pointer;"
+                     onclick="abrirModalCategoria(@js($cat->nombre), {{ $cat->id }}, @js($cat->imagenUrlOpcional()))">
                     <div class="categoria-info-izq">
-                        <div class="icono-categoria">📦</div>
+                        <div class="icono-categoria" style="overflow: hidden;">
+                            @if($cat->imagenUrlOpcional())
+                                <img src="{{ $cat->imagenUrlOpcional() }}"
+                                     alt="{{ $cat->nombre }}"
+                                     style="width: 100%; height: 100%; object-fit: cover;">
+                            @else
+                                📦
+                            @endif
+                        </div>
                         <div>
                             <h3 class="nombre-categoria">{{ $cat->nombre }}</h3>
                             <p class="conteo-categoria">{{ $cat->productos_count }} productos</p>
@@ -429,7 +439,7 @@
                         <span class="badge-tiempo">⏱️ Oferta</span>
                     </div>
                     <div class="promo-contenedor-img">
-                        <img src="{{ asset('images/' . ($promo->producto->imagen ?? 'saco.png')) }}" alt="{{ $promo->nombre }}">
+                        <img src="{{ $promo->producto?->imagenUrlOpcional() ?? asset('images/saco.png') }}" alt="{{ $promo->nombre }}">
                     </div>
                     <div class="promo-cuerpo">
                         <span class="categoria-tag">{{ $promo->producto->categoria->nombre ?? 'GENERAL' }}</span>
@@ -445,7 +455,7 @@
                         <button type="button" 
                         class="btn-aprovechar-promo" 
                         style="border: none; width: 100%; cursor: pointer;"
-                        onclick="agregarAlCarrito('promo_{{ $promo->id }}', '{{ $promo->nombre }} (Oferta)', {{ $precioConDescuento }}, '{{ asset('images/' . ($promo->producto->imagen ?? 'saco.png')) }}')">
+                        onclick="agregarAlCarrito('promo_{{ $promo->id }}', '{{ addslashes($promo->nombre) }} (Oferta)', {{ $precioConDescuento }}, '{{ $promo->producto?->imagenUrlOpcional() ?? asset('images/saco.png') }}')">
                         🛒 Aprovechar Oferta
                         </button>
                     </div>
@@ -1777,50 +1787,70 @@
 </style>
 {{-- Lógica JavaScript: Base de datos unificada en memoria y render dinámico --}}
 <script>
+    @php
+        $inventarioModal = ($productosPorCategoria ?? $productos);
+    @endphp
     // 1. Inventario unificado: Si la BD tiene productos los toma, y si no, usa los de muestra de Central Box
     const inventarioCentralBox = [
-        @if ($productos->count() > 0)
-            @foreach ($productos as $p)
+        @if ($inventarioModal->count() > 0)
+            @foreach ($inventarioModal as $p)
                 {
                     id: {{ $p->id }},
-                    nombre: "{{ addslashes($p->nombre) }}",
-                    categoria: "{{ strtoupper(trim($p->categoria->nombre ?? 'GENERAL')) }}",
+                    categoria_id: {{ (int) $p->categoria_id }},
+                    nombre: @json($p->nombre),
+                    categoria: @json(mb_strtoupper(trim($p->categoria->nombre ?? 'GENERAL'), 'UTF-8')),
                     precio: {{ $p->precio }},
                     stock: {{ $p->stock }},
-                    imagen: "{{ $p->imagen ? asset('images/' . $p->imagen) : asset('images/cablehdmi.png') }}"
+                    imagen: @json($p->imagen_url)
                 },
             @endforeach
         @else
-            { id: 1, nombre: "Cable HDMI 2m",    categoria: "TECNOLOGÍA", precio: 23000, stock: 10, imagen: "{{ asset('images/cablehdmi.png') }}" },
-            { id: 2, nombre: "Memoria USB 64GB", categoria: "TECNOLOGÍA", precio: 23000, stock: 15, imagen: "{{ asset('images/memoria.png') }}" },
-            { id: 3, nombre: "Saco de frío",     categoria: "ROPA",       precio: 80000, stock: 8,  imagen: "{{ asset('images/saco.png') }}" },
-            { id: 4, nombre: "Bóxer Python",     categoria: "ROPA",       precio: 50000, stock: 12, imagen: "{{ asset('images/boxer.png') }}" },
-            { id: 5, nombre: "Monster 500ml",    categoria: "BEBIDAS",    precio: 10000, stock: 20, imagen: "{{ asset('images/bebida1.png') }}" },
-            { id: 6, nombre: "Max 250ml",        categoria: "BEBIDAS",    precio: 6000,  stock: 25, imagen: "{{ asset('images/max.png') }}" },
-            { id: 7, nombre: "Lapicero Sharpie", categoria: "PAPELERÍA",  precio: 17000, stock: 30, imagen: "{{ asset('images/lapicero.png') }}" },
-            { id: 8, nombre: "Papel fotográfico",categoria: "PAPELERÍA",  precio: 9700,  stock: 18, imagen: "{{ asset('images/papel.png') }}" }
+            { id: 1, categoria_id: null, nombre: "Cable HDMI 2m",    categoria: "TECNOLOGÍA", precio: 23000, stock: 10, imagen: "{{ asset('images/cablehdmi.png') }}" },
+            { id: 2, categoria_id: null, nombre: "Memoria USB 64GB", categoria: "TECNOLOGÍA", precio: 23000, stock: 15, imagen: "{{ asset('images/memoria.png') }}" },
+            { id: 3, categoria_id: null, nombre: "Saco de frío",     categoria: "ROPA",       precio: 80000, stock: 8,  imagen: "{{ asset('images/saco.png') }}" },
+            { id: 4, categoria_id: null, nombre: "Bóxer Python",     categoria: "ROPA",       precio: 50000, stock: 12, imagen: "{{ asset('images/boxer.png') }}" },
+            { id: 5, categoria_id: null, nombre: "Monster 500ml",    categoria: "BEBIDAS",    precio: 10000, stock: 20, imagen: "{{ asset('images/bebida1.png') }}" },
+            { id: 6, categoria_id: null, nombre: "Max 250ml",        categoria: "BEBIDAS",    precio: 6000,  stock: 25, imagen: "{{ asset('images/max.png') }}" },
+            { id: 7, categoria_id: null, nombre: "Lapicero Sharpie", categoria: "PAPELERÍA",  precio: 17000, stock: 30, imagen: "{{ asset('images/lapicero.png') }}" },
+            { id: 8, categoria_id: null, nombre: "Papel fotográfico",categoria: "PAPELERÍA",  precio: 9700,  stock: 18, imagen: "{{ asset('images/papel.png') }}" }
         @endif
     ];
     // Iconos asociados a cada categoría
     const iconosCategorias = {
         'BEBIDAS': '☕',
-        'PAPELERÍA': '✂️',
+        'PAPELERIA': '✂️',
         'ROPA': '👕',
-        'TECNOLOGÍA': '💻'
+        'TECNOLOGIA': '💻'
     };
+    function normalizarTextoCategoria(texto) {
+        return String(texto || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toUpperCase()
+            .trim();
+    }
     // 2. Función que abre el modal y filtra los productos
-    function abrirModalCategoria(nombreCat) {
+    function abrirModalCategoria(nombreCat, categoriaId = null, imagenCat = null) {
         const modal = document.getElementById('modal-categoria-overlay');
         const titulo = document.getElementById('modal-titulo-cat');
         const icono = document.getElementById('modal-icono-cat');
         const contenedor = document.getElementById('modal-lista-productos');
-        const catLimpia = nombreCat.toUpperCase().trim();
-        // Asignamos título e ícono
+        const catLimpia = normalizarTextoCategoria(nombreCat);
+        // Asignamos título e ícono/imagen
         titulo.textContent = 'Categoría: ' + nombreCat.charAt(0).toUpperCase() + nombreCat.slice(1).toLowerCase();
-        icono.textContent = iconosCategorias[catLimpia] || '📦';
-        // Filtramos los productos que coincidan con la categoría
+        if (imagenCat) {
+            icono.style.overflow = 'hidden';
+            icono.innerHTML = `<img src="${imagenCat}" alt="${nombreCat}" style="width: 100%; height: 100%; object-fit: cover;">`;
+        } else {
+            icono.textContent = iconosCategorias[catLimpia] || '📦';
+        }
+        // Filtramos por ID de categoría cuando viene de BD o por nombre normalizado sin tildes
         const productosFiltrados = inventarioCentralBox.filter(prod => {
-            return prod.categoria.includes(catLimpia) || catLimpia.includes(prod.categoria);
+            if (categoriaId !== null && prod.categoria_id !== null) {
+                return Number(prod.categoria_id) === Number(categoriaId);
+            }
+            const prodCat = normalizarTextoCategoria(prod.categoria);
+            return prodCat.includes(catLimpia) || catLimpia.includes(prodCat);
         });
         // Limpiamos el contenedor
         contenedor.innerHTML = '';
@@ -1839,6 +1869,8 @@
                     ? `<span class="badge-disponible">✓ DISPONIBLE</span>` 
                     : `<span class="badge-disponible" style="background:#fee2e2; color:#ef4444; border-color:rgba(239,68,68,0.2);">✕ AGOTADO</span>`;
                 const precioFormateado = Number(prod.precio).toLocaleString('es-CO');
+                const nombreSeguro = String(prod.nombre).replace(/'/g, "\\'");
+                const imagenSegura = String(prod.imagen).replace(/'/g, "\\'");
                 contenedor.innerHTML += `
                     <div class="tarjeta-producto" style="background: #ffffff;">
                         ${stockBadge}
@@ -1851,7 +1883,7 @@
                                 <h3 class="nombre-producto" style="font-size: 15px;">${prod.nombre}</h3>
                                 <button type="button" 
                                         class="btn-agregar-carrito" 
-                                        onclick="agregarAlCarrito('${prod.id}', '${prod.nombre}', ${prod.precio}, '${prod.imagen}')"
+                                        onclick="agregarAlCarrito('${prod.id}', '${nombreSeguro}', ${prod.precio}, '${imagenSegura}')"
                                         title="Añadir al carrito">
                                     🛒
                                 </button>

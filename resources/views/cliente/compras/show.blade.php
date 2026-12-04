@@ -13,6 +13,24 @@
             </button>
         </div>
 
+        @if($venta->listo_recoger && !$venta->entregado_en)
+            <div class="cli-no-print rounded-2xl p-4 flex items-center gap-3"
+                 style="background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%); border: 1.5px solid #6ee7b7; color: #064e3b;">
+                <span class="cli-icon-box cli-icon-box--mint">
+                    <i class="fa-solid fa-store"></i>
+                </span>
+                <div>
+                    <p class="text-sm font-extrabold">¡Tu pedido ya está listo para recoger en tienda!</p>
+                    <p class="text-xs" style="color: #065f46;">
+                        Aviso enviado por {{ $venta->empleadoAviso->nombre ?? 'un empleado de Central Box' }}
+                        @if($venta->aviso_recogida_en)
+                            ({{ $venta->aviso_recogida_en }})
+                        @endif
+                    </p>
+                </div>
+            </div>
+        @endif
+
         <div class="cli-card overflow-hidden">
             <div class="cli-module-hero" style="border-radius: 0; border-left: 0; border-right: 0; border-top: 0; box-shadow: none;">
                 <div class="flex items-center gap-4 relative" style="z-index: 2;">

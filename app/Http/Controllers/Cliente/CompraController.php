@@ -181,11 +181,25 @@ class CompraController extends Controller
      */
     public function show(int $id): View
     {
-        $venta = Venta::with(['cliente', 'vendedor', 'detalles.producto'])
+        $venta = Venta::with(['cliente', 'vendedor', 'empleadoAviso', 'detalles.producto'])
             ->where('id_cliente', Auth::id())
             ->where('id_venta', $id)
             ->firstOrFail();
 
         return view('cliente.compras.show', compact('venta'));
+    }
+
+    /**
+     * Marca como visto el aviso de pedido listo para recoger en tienda.
+     */
+    public function marcarAvisoLeido(int $id): RedirectResponse
+    {
+        $venta = Venta::where('id_cliente', Auth::id())
+            ->where('id_venta', $id)
+            ->firstOrFail();
+
+        $venta->update(['aviso_leido_cliente' => true]);
+
+        return back();
     }
 }

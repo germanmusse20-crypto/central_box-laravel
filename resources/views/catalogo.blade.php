@@ -63,7 +63,7 @@
 
                     {{-- Imagen del producto --}}
                     <div class="contenedor-img" style="position: relative;">
-                        <img src="{{ $prod->imagen ? asset('images/' . $prod->imagen) : asset('images/cablehdmi.png') }}"
+                        <img src="{{ $prod->imagen_url }}"
                              alt="{{ $prod->nombre }}">
                         <div class="logo-carrito-tarjeta"
                              id="logo-prod-{{ $prod->id }}"
@@ -72,7 +72,7 @@
                                     opacity: 0; transform: translateX(-20px);
                                     transition: all 0.4s ease;
                                     pointer-events: auto; cursor: pointer;"
-                             onclick="agregarAlCarrito('{{ $prod->id }}', '{{ $prod->nombre }}', {{ $prod->precio }}, '{{ $prod->imagen ? asset('images/' . $prod->imagen) : asset('images/cablehdmi.png') }}'); mostrarLogo('{{ $prod->id }}');"
+                             onclick="agregarAlCarrito('{{ $prod->id }}', '{{ addslashes($prod->nombre) }}', {{ $prod->precio }}, '{{ $prod->imagen_url }}'); mostrarLogo('{{ $prod->id }}');"
                              title="Agregar otra unidad">
                             <img src="{{ asset('images/Icono.png') }}" alt="Central Box"
                                  style="width: 100%; height: 100%; object-fit: contain;">
@@ -96,9 +96,9 @@
                                     class="btn-agregar-carrito"
                                     onclick="agregarAlCarrito(
                                         '{{ $prod->id }}',
-                                        '{{ $prod->nombre }}',
+                                        '{{ addslashes($prod->nombre) }}',
                                         {{ $prod->precio }},
-                                        '{{ $prod->imagen ? asset('images/' . $prod->imagen) : asset('images/cablehdmi.png') }}'
+                                        '{{ $prod->imagen_url }}'
                                     ); mostrarLogo('{{ $prod->id }}');"
                                     title="Añadir al carrito">
                                 🛒

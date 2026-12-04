@@ -728,6 +728,12 @@
                     <span>Historial de ventas</span>
                 </a>
 
+                <a href="{{ route('empleado.compras-clientes.index') }}"
+                   class="nav-link-emp flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('empleado.compras-clientes.*') ? 'nav-item-active' : '' }}">
+                    <i class="fa-solid fa-bag-shopping w-5"></i>
+                    <span>Compras de clientes</span>
+                </a>
+
                 <!-- 3. PRODUCTOS -->
                 <div class="emp-sidebar-section px-3 pt-5 pb-2 text-[11px] font-bold tracking-wider uppercase">Productos</div>
 

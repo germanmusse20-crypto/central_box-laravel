@@ -25,6 +25,16 @@ class Venta extends Model
         'total',
         'estado',
         'tipo_venta',
+        'listo_recoger',
+        'aviso_recogida_en',
+        'aviso_enviado_por',
+        'aviso_leido_cliente',
+        'entregado_en',
+    ];
+
+    protected $casts = [
+        'listo_recoger'       => 'boolean',
+        'aviso_leido_cliente' => 'boolean',
     ];
 
     public function cliente()
@@ -35,6 +45,11 @@ class Venta extends Model
     public function vendedor()
     {
         return $this->belongsTo(User::class, 'id_usuario');
+    }
+
+    public function empleadoAviso()
+    {
+        return $this->belongsTo(User::class, 'aviso_enviado_por');
     }
 
     public function detalles()

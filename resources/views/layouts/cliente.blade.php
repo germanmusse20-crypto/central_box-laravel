@@ -15,6 +15,17 @@
     $metodosPagoCliente = \App\Models\MetodoPago::whereIn('estado', ['activo', 'active'])
         ->orderBy('nombre')
         ->get();
+    $avisosRecogidaCliente = \App\Models\Venta::with(['detalles.producto', 'empleadoAviso'])
+        ->where('id_cliente', Auth::id())
+        ->where('listo_recoger', true)
+        ->whereNull('entregado_en')
+        ->where('aviso_leido_cliente', false)
+        ->orderByDesc('aviso_recogida_en')
+        ->get();
+    $pedidosListosCount = \App\Models\Venta::where('id_cliente', Auth::id())
+        ->where('listo_recoger', true)
+        ->whereNull('entregado_en')
+        ->count();
 @endphp
 <!DOCTYPE html>
 <html lang="es">
@@ -801,8 +812,16 @@
                 <div class="sidebar-section-title px-3 pt-4 pb-1.5 font-black tracking-wider uppercase">Compras</div>
 
                 <a href="{{ route('cliente.compras.index') }}"
-                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('cliente.compras.*') ? 'nav-active' : 'nav-link' }}">
-                    <i class="fa-solid fa-bag-shopping w-5"></i> <span>Mis compras</span>
+                   class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('cliente.compras.*') ? 'nav-active' : 'nav-link' }}">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-bag-shopping w-5"></i> <span>Mis compras</span>
+                    </span>
+                    @if($pedidosListosCount > 0)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white"
+                              style="background: #10b981;">
+                            {{ $pedidosListosCount }} {{ $pedidosListosCount === 1 ? 'listo' : 'listos' }}
+                        </span>
+                    @endif
                 </a>
 
                 <a href="{{ route('cliente.catalogo.index') }}"
@@ -917,6 +936,56 @@
 
         <!-- Cuerpo Dinámico -->
         <main class="flex-1 space-y-5 w-full" style="padding: 18px 28px 28px 28px;">
+            @if($avisosRecogidaCliente->isNotEmpty())
+                <div class="cli-no-print space-y-3">
+                    @foreach($avisosRecogidaCliente as $avisoRecogida)
+                        <div class="rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4"
+                             style="background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%); border: 1.5px solid #6ee7b7;">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <div class="cli-icon-box cli-icon-box--mint">
+                                    <i class="fa-solid fa-store"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="cli-badge-mint">
+                                            <i class="fa-solid fa-bell"></i> Aviso de tienda
+                                        </span>
+                                        <span class="text-xs font-bold" style="color: #047857;">
+                                            Pedido #{{ $avisoRecogida->id_venta }}
+                                        </span>
+                                    </div>
+                                    <p class="text-sm font-extrabold mt-1" style="color: #064e3b;">
+                                        ¡Tu compra #{{ $avisoRecogida->id_venta }} ya está disponible para recoger en tienda!
+                                    </p>
+                                    <p class="text-xs mt-0.5" style="color: #065f46;">
+                                        Aviso enviado por <strong>{{ $avisoRecogida->empleadoAviso->nombre ?? 'un empleado de Central Box' }}</strong>
+                                        @if($avisoRecogida->aviso_recogida_en)
+                                            · {{ $avisoRecogida->aviso_recogida_en }}
+                                        @endif
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 flex-shrink-0">
+                                <a href="{{ route('cliente.compras.show', $avisoRecogida->id_venta) }}"
+                                   class="cli-btn-outline">
+                                    <i class="fa-solid fa-file-invoice"></i> Ver pedido
+                                </a>
+
+                                <form method="POST" action="{{ route('cliente.compras.aviso-leido', $avisoRecogida->id_venta) }}" class="m-0">
+                                    @csrf
+                                    <button type="submit"
+                                            class="cli-btn-primary"
+                                            style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 8px 18px -6px rgba(5, 150, 105, 0.45);">
+                                        <i class="fa-solid fa-check"></i> Entendido
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
             @if(session('success'))
                 <div class="p-4 rounded-2xl shadow-sm flex items-center gap-3" style="background: var(--cli-surface-tint); border-left: 4px solid var(--cli-accent); color: var(--cli-accent-deep); border-top: 1px solid var(--cli-border-strong); border-right: 1px solid var(--cli-border-strong); border-bottom: 1px solid var(--cli-border-strong);">
                     <i class="fa-solid fa-circle-check text-lg" style="color: var(--cli-accent);"></i>
