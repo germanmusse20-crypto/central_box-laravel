@@ -10,6 +10,7 @@ use App\Models\DetalleVenta;
 use App\Models\Pago;
 use App\Models\MetodoPago;
 use App\Models\MovimientoInventario;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -201,14 +202,36 @@ class VentaController extends Controller
     // Ver Detalle / Factura de la Venta
     public function show($id)
     {
-        $query = Venta::with(['cliente', 'vendedor', 'detalles.producto'])
-    ->where('id_venta', $id);
-
-    if (auth()->user()->rol === 'Vendedor') {
-        $query->where('id_usuario', auth()->id());
+        $venta = $this->obtenerVentaAutorizada($id);
+        return view('admin.Ventas.show', compact('venta'));
     }
 
-    $venta = $query->firstOrFail();
-    return view('admin.Ventas.show', compact('venta'));
+    /**
+     * Genera y descarga la factura digital en formato PDF.
+     */
+    public function descargarPdf($id)
+    {
+        $venta = $this->obtenerVentaAutorizada($id);
+        $pdf = Pdf::loadView('admin.Ventas.pdf', compact('venta'));
+
+        return $pdf->download("factura_central_box_{$venta->id_venta}.pdf");
+    }
+
+    /**
+     * Obtiene una venta verificando los permisos de acceso según el rol autenticado.
+     */
+    private function obtenerVentaAutorizada($id): Venta
+    {
+        $query = Venta::with(['cliente', 'vendedor', 'empleadoAviso', 'empleadoCancelacion', 'pago.metodo', 'detalles.producto'])
+            ->where('id_venta', $id);
+
+        if (auth()->user()->rol === 'Vendedor') {
+            $query->where(function ($subQuery): void {
+                $subQuery->where('id_usuario', auth()->id())
+                    ->orWhere('tipo_venta', 'online');
+            });
+        }
+
+        return $query->firstOrFail();
     }
 }

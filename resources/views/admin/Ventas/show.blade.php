@@ -27,16 +27,40 @@
 <div class="max-w-3xl mx-auto space-y-6">
 
     <!-- BOTONES DE ACCIÓN -->
-    <div class="flex items-center justify-between no-print">
-        <a href="{{ route($esEmpleado ? 'empleado.ventas.index' : 'admin.ventas.index') }}"
+    @php
+        $rutaVolver = $esEmpleado
+            ? (request('origen') === 'clientes' ? route('empleado.compras-clientes.index') : route('empleado.ventas.index'))
+            : route('admin.ventas.index');
+        $rutaPdf = route($esEmpleado ? 'empleado.ventas.pdf' : 'admin.ventas.pdf', $venta->id_venta);
+    @endphp
+    <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <a href="{{ $rutaVolver }}"
            class="{{ $esEmpleado ? 'emp-btn-soft' : 'text-xs font-bold text-gray-600 hover:text-gray-900 flex items-center gap-1' }}">
-            <i class="fa-solid fa-arrow-left"></i> Volver al historial
+            <i class="fa-solid fa-arrow-left"></i> {{ request('origen') === 'clientes' ? 'Volver a Compras de clientes' : 'Volver al historial' }}
         </a>
-        <button type="button" onclick="window.print()"
-                class="{{ $esEmpleado ? 'emp-btn-primary' : 'bg-gray-900 hover:bg-black text-white text-xs font-bold py-2.5 px-5 rounded-xl transition flex items-center gap-2 shadow-sm cursor-pointer' }}">
-            <i class="fa-solid fa-print"></i> Imprimir Factura
-        </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ $rutaPdf }}"
+               class="{{ $esEmpleado ? 'emp-btn-soft' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold py-2.5 px-4 rounded-xl transition flex items-center gap-2 border border-emerald-200' }}">
+                <i class="fa-solid fa-file-pdf"></i> Descargar PDF (Digital)
+            </a>
+            <button type="button" onclick="window.print()"
+                    class="{{ $esEmpleado ? 'emp-btn-primary' : 'bg-gray-900 hover:bg-black text-white text-xs font-bold py-2.5 px-5 rounded-xl transition flex items-center gap-2 shadow-sm cursor-pointer' }}">
+                <i class="fa-solid fa-print"></i> Imprimir Factura (Física)
+            </button>
+        </div>
     </div>
+
+    @if($venta->estado === 'cancelado' || $venta->cancelado_en)
+        <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-3 no-print">
+            <i class="fa-solid fa-ban text-red-600 text-lg"></i>
+            <div>
+                <p class="font-extrabold uppercase">Factura / Pedido Cancelado</p>
+                @if($venta->motivo_cancelacion)
+                    <p class="mt-0.5"><strong>Motivo:</strong> {{ $venta->motivo_cancelacion }}</p>
+                @endif
+            </div>
+        </div>
+    @endif
 
     <!-- DOCUMENTO FACTURA / COMPROBANTE -->
     <div class="emp-invoice-card bg-white p-10 rounded-2xl border border-gray-100 shadow-lg text-gray-800 printable-area">
@@ -65,9 +89,20 @@
                 <p class="text-gray-500">Tel: {{ $venta->cliente->telefono ?? 'N/A' }}</p>
             </div>
             <div class="text-right">
+                @php
+                    $esCompraDirectaCliente = $venta->tipo_venta === 'online' && $venta->id_usuario === $venta->id_cliente;
+                    $atendidoPor = $esCompraDirectaCliente
+                        ? (auth()->user()?->rol === 'Vendedor'
+                            ? auth()->user()->nombre
+                            : ($venta->empleadoAviso->nombre ?? $venta->empleadoCancelacion->nombre ?? auth()->user()?->nombre ?? 'Tienda Online Central Box'))
+                        : ($venta->vendedor->nombre ?? auth()->user()?->nombre ?? 'Sistema');
+                @endphp
                 <p class="font-bold text-gray-400 uppercase tracking-wider mb-1">Atendido Por:</p>
-                <p class="font-bold text-sm text-gray-900">{{ $venta->vendedor->nombre ?? 'Sistema' }}</p>
+                <p class="font-bold text-sm text-gray-900">{{ $atendidoPor }}</p>
                 <p class="text-gray-500">Canal: <strong class="capitalize">{{ $venta->tipo_venta }}</strong></p>
+                @if($venta->pago?->metodo)
+                    <p class="text-gray-500">Pago: <strong>{{ $venta->pago->metodo->nombre }}</strong></p>
+                @endif
             </div>
         </div>
 
@@ -122,10 +157,43 @@
 
 <style>
     @media print {
-        body * { visibility: hidden; }
-        .printable-area, .printable-area * { visibility: visible; }
-        .printable-area { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; }
-        .no-print { display: none !important; }
+        @page {
+            size: letter portrait;
+            margin: 14mm;
+        }
+        body {
+            background: #ffffff !important;
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .sidebar,
+        .sidebar-empleado,
+        .emp-bottom-wave,
+        .cli-topbar,
+        .no-print {
+            display: none !important;
+        }
+        .emp-main-shell,
+        .emp-main-body,
+        .max-w-3xl {
+            margin: 0 !important;
+            padding: 0 !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            min-height: auto !important;
+            position: static !important;
+        }
+        .printable-area {
+            position: static !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            border: none !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
     }
 </style>
 @endsection

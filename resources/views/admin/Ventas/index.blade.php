@@ -114,9 +114,14 @@
                                 </span>
                             </td>
                             <td class="py-4 px-6 text-center">
-                                <a href="{{ route($esEmpleado ? 'empleado.ventas.show' : 'admin.ventas.show', $vta->id_venta) }}" class="emp-hist-btn inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-emerald-50 hover:text-emerald-700 text-gray-700 rounded-lg text-xs font-bold transition">
-                                    <i class="fa-solid fa-file-invoice"></i> Ver Recibo
-                                </a>
+                                <div class="inline-flex items-center gap-2">
+                                    <a href="{{ route($esEmpleado ? 'empleado.ventas.show' : 'admin.ventas.show', $vta->id_venta) }}" class="emp-hist-btn inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-emerald-50 hover:text-emerald-700 text-gray-700 rounded-lg text-xs font-bold transition">
+                                        <i class="fa-solid fa-print"></i> Imprimir / Ver
+                                    </a>
+                                    <a href="{{ route($esEmpleado ? 'empleado.ventas.pdf' : 'admin.ventas.pdf', $vta->id_venta) }}" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg text-xs font-bold transition" title="Descargar factura digital en PDF">
+                                        <i class="fa-solid fa-file-pdf"></i> PDF
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

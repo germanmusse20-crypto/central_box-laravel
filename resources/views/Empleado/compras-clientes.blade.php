@@ -373,6 +373,21 @@
                                                 <i class="fa-solid fa-check-double"></i> Completado
                                             </span>
                                         @endif
+
+                                        <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+                                            <a href="{{ route('empleado.ventas.show', [$venta->id_venta, 'origen' => 'clientes']) }}"
+                                               class="emp-btn-soft"
+                                               style="padding: 5px 10px; font-size: 11px;"
+                                               title="Ver o imprimir factura física">
+                                                <i class="fa-solid fa-print"></i> Factura
+                                            </a>
+                                            <a href="{{ route('empleado.ventas.pdf', $venta->id_venta) }}"
+                                               class="inline-flex items-center gap-1 rounded-full font-bold transition"
+                                               style="padding: 5px 10px; font-size: 11px; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;"
+                                               title="Descargar factura digital en PDF">
+                                                <i class="fa-solid fa-file-pdf"></i> PDF
+                                            </a>
+                                        </div>
                                     </div>
                                 </td>
                             </tr>

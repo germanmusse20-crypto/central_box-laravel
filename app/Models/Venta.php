@@ -66,4 +66,9 @@ class Venta extends Model
     {
         return $this->hasMany(DetalleVenta::class, 'id_venta', 'id_venta');
     }
+
+    public function pago()
+    {
+        return $this->belongsTo(Pago::class, 'id_pago', 'id_pago');
+    }
 }

@@ -93,6 +93,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('stock', [StockController::class, 'index'])->name('stock.index');
     Route::post('stock/{producto}/ajustar', [StockController::class, 'ajustar'])->name('stock.ajustar');
     // 7 & 8. Ventas (Nueva venta online e Historial)
+    Route::get('ventas/{id}/pdf', [VentaController::class, 'descargarPdf'])->name('ventas.pdf');
     Route::resource('ventas', VentaController::class)->only(['index', 'create', 'store', 'show']);
     // 9 & 10. Reportes y Resumen Ganancias
     Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index');
@@ -120,6 +121,8 @@ Route::middleware(['auth', 'verified', 'vendedor'])
         Route::post('/ventas', [VentaController::class, 'store'])
             ->name('ventas.store');
 
+        Route::get('/ventas/{id}/pdf', [VentaController::class, 'descargarPdf'])
+            ->name('ventas.pdf');
         Route::get('/ventas/{id}', [VentaController::class, 'show'])
             ->name('ventas.show');
 
