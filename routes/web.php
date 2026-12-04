@@ -130,6 +130,8 @@ Route::middleware(['auth', 'verified', 'vendedor'])
 
         Route::get('/promociones', [EmpleadoPromocionController::class, 'index'])
             ->name('promociones.index');
+        Route::post('/promociones', [EmpleadoPromocionController::class, 'store'])
+            ->name('promociones.store');
 });
 // Ruta pública: Catálogo filtrado por categoría
 use App\Http\Controllers\CatalogoController;

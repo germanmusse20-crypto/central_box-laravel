@@ -20,10 +20,6 @@
                 </div>
             @endif
         </div>
-
-        <a href="{{ url('/#productos') }}" class="cli-btn-primary">
-            <i class="fa-solid fa-cart-shopping"></i> Comprar en Tienda
-        </a>
     </section>
 
     @include('partials.catalogo-disponible-contenido')

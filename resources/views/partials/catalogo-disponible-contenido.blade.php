@@ -39,7 +39,7 @@
     .catalogo-badge-stock {
         position: absolute;
         top: 12px;
-        right: 12px;
+        left: 12px;
         padding: 4px 12px;
         border-radius: 9999px;
         font-size: 11px;
@@ -59,7 +59,7 @@
     .catalogo-badge-promo {
         position: absolute;
         top: 12px;
-        left: 12px;
+        right: 12px;
         padding: 4px 10px;
         border-radius: 9999px;
         font-size: 11px;
@@ -395,8 +395,8 @@
              aria-labelledby="modalAgregarCarritoTitulo">
             <div x-show="modalAgregarCarrito"
                  x-transition
-                 class="w-full max-w-md bg-white overflow-hidden flex flex-col"
-                 style="border-radius: 26px; border: 1px solid var(--cli-border-strong); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);">
+                 class="bg-white overflow-hidden flex flex-col"
+                 style="width: 100%; max-width: 460px; margin: 0 auto; border-radius: 26px; border: 1px solid var(--cli-border-strong); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);">
 
                 <template x-if="!agregadoExito && productoSeleccionado">
                     <div>
@@ -540,8 +540,8 @@
              aria-labelledby="modalCompraDirectaTitulo">
             <div x-show="modalCompraDirecta"
                  x-transition
-                 class="w-full max-w-lg bg-white overflow-hidden flex flex-col"
-                 style="max-height: 90vh; border-radius: 26px; border: 1px solid var(--cli-border-strong); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);">
+                 class="bg-white overflow-hidden flex flex-col"
+                 style="width: 100%; max-width: 520px; margin: 0 auto; max-height: 90vh; border-radius: 26px; border: 1px solid var(--cli-border-strong); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);">
 
                 <template x-if="productoSeleccionado">
                     <div class="flex flex-col overflow-hidden">
@@ -554,7 +554,7 @@
                                 </div>
                                 <div class="min-w-0">
                                     <h3 id="modalCompraDirectaTitulo" class="text-base font-extrabold" style="color: var(--cli-text-dark);">
-                                        Compra Directa
+                                        Compra
                                     </h3>
                                     <p class="text-xs" style="color: var(--cli-text-muted);">
                                         Selecciona la cantidad y tu método de pago para finalizar
