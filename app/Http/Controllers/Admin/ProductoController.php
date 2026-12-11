@@ -115,6 +115,17 @@ class ProductoController extends Controller
      */
     private function prepararVariantes(Request $request, array $data): array
     {
+        $categoriaNombre = mb_strtolower((string) (Categoria::whereKey($data['categoria_id'] ?? null)->value('nombre') ?? ''));
+
+        if (! str_contains($categoriaNombre, 'ropa')) {
+            $data['genero'] = null;
+            $data['talla'] = null;
+            $data['colores'] = null;
+            unset($data['tallas'], $data['talla_personalizada'], $data['color_personalizado']);
+
+            return $data;
+        }
+
         $genero = $request->input('genero');
         $data['genero'] = in_array($genero, ['hombre', 'mujer', 'unisex'], true) ? $genero : null;
 

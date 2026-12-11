@@ -20,52 +20,6 @@
     $categoriasMap = $categorias->pluck('nombre', 'id');
 @endphp
 
-<style>
-    .prod-var-card {
-        border: 1.5px solid #e2e8f0;
-        background: #f8fafc;
-        border-radius: 16px;
-        padding: 18px 20px;
-        transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-    .prod-var-card--ropa {
-        border-color: rgba(0, 200, 151, 0.45);
-        background: linear-gradient(135deg, #f5fffc 0%, #f8fafc 100%);
-    }
-    .prod-pill-opt {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 8px 14px;
-        border-radius: 12px;
-        border: 1.5px solid #e2e8f0;
-        background: #ffffff;
-        color: #334155;
-        font-size: 12.5px;
-        font-weight: 700;
-        cursor: pointer;
-        user-select: none;
-        transition: all 0.16s ease;
-    }
-    .prod-pill-opt:hover {
-        border-color: #00C897;
-        color: #0f172a;
-    }
-    .prod-pill-opt--active {
-        border-color: #00C897 !important;
-        background: #ecfdf5 !important;
-        color: #047857 !important;
-        box-shadow: 0 4px 12px -6px rgba(0, 200, 151, 0.45);
-    }
-    .prod-color-dot {
-        width: 14px;
-        height: 14px;
-        border-radius: 9999px;
-        flex-shrink: 0;
-        display: inline-block;
-    }
-</style>
-
 <div class="max-w-3xl mx-auto space-y-6" x-data="productoCreateForm()">
 
     <div class="flex items-center justify-between">
@@ -102,94 +56,10 @@
                 @error('categoria_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
 
-            <!-- Género, Tallas y Colores -->
-            <div :class="esCategoriaPrenda() ? 'prod-var-card prod-var-card--ropa space-y-5' : 'prod-var-card space-y-5'">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <span class="block text-xs font-extrabold text-gray-800 uppercase tracking-wider">
-                            <i class="fa-solid fa-shirt mr-1 text-[#00C897]"></i> Público, Tallas y Colores
-                        </span>
-                        <p class="text-xs text-gray-500 mt-0.5">
-                            Selecciona si aplica para hombre o mujer, sus tallas y colores disponibles.
-                        </p>
-                    </div>
-                    <span x-show="esCategoriaPrenda()"
-                          class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700"
-                          style="display: none;">
-                        Recomendado para esta categoría
-                    </span>
-                </div>
-
-                <!-- Género / Público -->
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">¿Para quién es?</label>
-                    <div class="flex flex-wrap gap-2">
-                        @foreach([
-                            ['valor' => '',       'texto' => 'No aplica', 'icono' => 'fa-minus'],
-                            ['valor' => 'hombre', 'texto' => 'Hombre',    'icono' => 'fa-mars'],
-                            ['valor' => 'mujer',  'texto' => 'Mujer',     'icono' => 'fa-venus'],
-                            ['valor' => 'unisex', 'texto' => 'Unisex',    'icono' => 'fa-venus-mars'],
-                        ] as $gen)
-                            <label :class="genero === '{{ $gen['valor'] }}' ? 'prod-pill-opt prod-pill-opt--active' : 'prod-pill-opt'">
-                                <input type="radio"
-                                       name="genero"
-                                       value="{{ $gen['valor'] }}"
-                                       x-model="genero"
-                                       class="sr-only">
-                                <i class="fa-solid {{ $gen['icono'] }}"></i>
-                                <span>{{ $gen['texto'] }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                    @error('genero') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
-                </div>
-
-                <!-- Tallas -->
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Tallas disponibles</label>
-                    <div class="flex flex-wrap gap-2">
-                        @foreach($tallasDisponibles as $tallaItem)
-                            <label :class="tallas.includes('{{ $tallaItem }}') ? 'prod-pill-opt prod-pill-opt--active' : 'prod-pill-opt'">
-                                <input type="checkbox"
-                                       name="tallas[]"
-                                       value="{{ $tallaItem }}"
-                                       x-model="tallas"
-                                       class="sr-only">
-                                <span>{{ $tallaItem }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                    <input type="text"
-                           name="talla_personalizada"
-                           value="{{ old('talla_personalizada') }}"
-                           placeholder="Otras tallas opcionales separadas por coma (Ej: 28, 30, 32, 38)"
-                           class="mt-3 w-full rounded-xl border-gray-200 focus:border-[#00C897] focus:ring-[#00C897] text-xs">
-                </div>
-
-                <!-- Colores -->
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Colores disponibles</label>
-                    <div class="flex flex-wrap gap-2">
-                        @foreach($coloresDisponibles as $colorItem)
-                            <label :class="colores.includes('{{ $colorItem['nombre'] }}') ? 'prod-pill-opt prod-pill-opt--active' : 'prod-pill-opt'">
-                                <input type="checkbox"
-                                       name="colores[]"
-                                       value="{{ $colorItem['nombre'] }}"
-                                       x-model="colores"
-                                       class="sr-only">
-                                <span class="prod-color-dot"
-                                      style="background-color: {{ $colorItem['hex'] }}; border: 1px solid {{ $colorItem['borde'] }};"></span>
-                                <span>{{ $colorItem['nombre'] }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                    <input type="text"
-                           name="color_personalizado"
-                           value="{{ old('color_personalizado') }}"
-                           placeholder="Otros colores opcionales separados por coma (Ej: Vinotinto, Azul Rey)"
-                           class="mt-3 w-full rounded-xl border-gray-200 focus:border-[#00C897] focus:ring-[#00C897] text-xs">
-                </div>
-            </div>
+            @include('admin.Productos.partials.variantes-ropa', [
+                'tallaPersonalizadaValor' => old('talla_personalizada'),
+                'colorPersonalizadoValor' => old('color_personalizado'),
+            ])
 
             <!-- Precios & Impuestos -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -252,9 +122,9 @@
             genero: '{{ old('genero', '') }}',
             tallas: @json(old('tallas', [])),
             colores: @json(old('colores', [])),
-            esCategoriaPrenda() {
+            esCategoriaRopa() {
                 const nombre = String(categorias[this.categoriaId] || '').toLowerCase();
-                return ['ropa', 'moda', 'calzado', 'vestuario', 'prenda', 'accesorio'].some((clave) => nombre.includes(clave));
+                return nombre.includes('ropa');
             },
         };
     }
